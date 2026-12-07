@@ -1,0 +1,36 @@
+# third-party clones (unlicensed / external)
+third_party/*/
+
+# Vivado / Vitis outputs
+*.jou
+*.log
+*.str
+.Xil/
+hw/vivado/*/
+!hw/vivado/*.tcl
+*.cache/
+*.runs/
+*.sim/
+*.hw/
+*.ip_user_files/
+*.gen/
+*.xpr
+*.bit
+*.xsa
+vitis_ws/
+
+# model artifacts (regenerate with model/scripts)
+*.pth
+*.tflite
+*.h5
+*.bin
+*.dat
+*.npy
+*.npz
+
+# Python / build
+__pycache__/
+.venv/
+build/
+*.o
+*.elf

@@ -1,0 +1,459 @@
+{
+ "input": {
+  "file": "input.bin",
+  "shape": [
+   1,
+   224,
+   224,
+   3
+  ],
+  "dtype": "uint8"
+ },
+ "layers": [
+  {
+   "layer": 0,
+   "op": "QUANTIZE",
+   "file": "00_quantize.bin",
+   "shape": [
+    1,
+    224,
+    224,
+    3
+   ],
+   "dtype": "int8"
+  },
+  {
+   "layer": 1,
+   "op": "CONV_2D",
+   "file": "01_conv_2d.bin",
+   "shape": [
+    1,
+    112,
+    112,
+    32
+   ],
+   "dtype": "int8",
+   "numpy_max_abs_diff": 0
+  },
+  {
+   "layer": 2,
+   "op": "DEPTHWISE_CONV_2D",
+   "file": "02_depthwise_conv_2d.bin",
+   "shape": [
+    1,
+    112,
+    112,
+    32
+   ],
+   "dtype": "int8",
+   "numpy_max_abs_diff": 0
+  },
+  {
+   "layer": 3,
+   "op": "CONV_2D",
+   "file": "03_conv_2d.bin",
+   "shape": [
+    1,
+    112,
+    112,
+    64
+   ],
+   "dtype": "int8",
+   "numpy_max_abs_diff": 0
+  },
+  {
+   "layer": 4,
+   "op": "DEPTHWISE_CONV_2D",
+   "file": "04_depthwise_conv_2d.bin",
+   "shape": [
+    1,
+    56,
+    56,
+    64
+   ],
+   "dtype": "int8",
+   "numpy_max_abs_diff": 0
+  },
+  {
+   "layer": 5,
+   "op": "CONV_2D",
+   "file": "05_conv_2d.bin",
+   "shape": [
+    1,
+    56,
+    56,
+    128
+   ],
+   "dtype": "int8",
+   "numpy_max_abs_diff": 0
+  },
+  {
+   "layer": 6,
+   "op": "DEPTHWISE_CONV_2D",
+   "file": "06_depthwise_conv_2d.bin",
+   "shape": [
+    1,
+    56,
+    56,
+    128
+   ],
+   "dtype": "int8",
+   "numpy_max_abs_diff": 0
+  },
+  {
+   "layer": 7,
+   "op": "CONV_2D",
+   "file": "07_conv_2d.bin",
+   "shape": [
+    1,
+    56,
+    56,
+    128
+   ],
+   "dtype": "int8",
+   "numpy_max_abs_diff": 0
+  },
+  {
+   "layer": 8,
+   "op": "DEPTHWISE_CONV_2D",
+   "file": "08_depthwise_conv_2d.bin",
+   "shape": [
+    1,
+    28,
+    28,
+    128
+   ],
+   "dtype": "int8",
+   "numpy_max_abs_diff": 0
+  },
+  {
+   "layer": 9,
+   "op": "CONV_2D",
+   "file": "09_conv_2d.bin",
+   "shape": [
+    1,
+    28,
+    28,
+    256
+   ],
+   "dtype": "int8",
+   "numpy_max_abs_diff": 0
+  },
+  {
+   "layer": 10,
+   "op": "DEPTHWISE_CONV_2D",
+   "file": "10_depthwise_conv_2d.bin",
+   "shape": [
+    1,
+    28,
+    28,
+    256
+   ],
+   "dtype": "int8",
+   "numpy_max_abs_diff": 0
+  },
+  {
+   "layer": 11,
+   "op": "CONV_2D",
+   "file": "11_conv_2d.bin",
+   "shape": [
+    1,
+    28,
+    28,
+    256
+   ],
+   "dtype": "int8",
+   "numpy_max_abs_diff": 0
+  },
+  {
+   "layer": 12,
+   "op": "DEPTHWISE_CONV_2D",
+   "file": "12_depthwise_conv_2d.bin",
+   "shape": [
+    1,
+    14,
+    14,
+    256
+   ],
+   "dtype": "int8",
+   "numpy_max_abs_diff": 0
+  },
+  {
+   "layer": 13,
+   "op": "CONV_2D",
+   "file": "13_conv_2d.bin",
+   "shape": [
+    1,
+    14,
+    14,
+    512
+   ],
+   "dtype": "int8",
+   "numpy_max_abs_diff": 0
+  },
+  {
+   "layer": 14,
+   "op": "DEPTHWISE_CONV_2D",
+   "file": "14_depthwise_conv_2d.bin",
+   "shape": [
+    1,
+    14,
+    14,
+    512
+   ],
+   "dtype": "int8",
+   "numpy_max_abs_diff": 0
+  },
+  {
+   "layer": 15,
+   "op": "CONV_2D",
+   "file": "15_conv_2d.bin",
+   "shape": [
+    1,
+    14,
+    14,
+    512
+   ],
+   "dtype": "int8",
+   "numpy_max_abs_diff": 0
+  },
+  {
+   "layer": 16,
+   "op": "DEPTHWISE_CONV_2D",
+   "file": "16_depthwise_conv_2d.bin",
+   "shape": [
+    1,
+    14,
+    14,
+    512
+   ],
+   "dtype": "int8",
+   "numpy_max_abs_diff": 0
+  },
+  {
+   "layer": 17,
+   "op": "CONV_2D",
+   "file": "17_conv_2d.bin",
+   "shape": [
+    1,
+    14,
+    14,
+    512
+   ],
+   "dtype": "int8",
+   "numpy_max_abs_diff": 0
+  },
+  {
+   "layer": 18,
+   "op": "DEPTHWISE_CONV_2D",
+   "file": "18_depthwise_conv_2d.bin",
+   "shape": [
+    1,
+    14,
+    14,
+    512
+   ],
+   "dtype": "int8",
+   "numpy_max_abs_diff": 0
+  },
+  {
+   "layer": 19,
+   "op": "CONV_2D",
+   "file": "19_conv_2d.bin",
+   "shape": [
+    1,
+    14,
+    14,
+    512
+   ],
+   "dtype": "int8",
+   "numpy_max_abs_diff": 0
+  },
+  {
+   "layer": 20,
+   "op": "DEPTHWISE_CONV_2D",
+   "file": "20_depthwise_conv_2d.bin",
+   "shape": [
+    1,
+    14,
+    14,
+    512
+   ],
+   "dtype": "int8",
+   "numpy_max_abs_diff": 0
+  },
+  {
+   "layer": 21,
+   "op": "CONV_2D",
+   "file": "21_conv_2d.bin",
+   "shape": [
+    1,
+    14,
+    14,
+    512
+   ],
+   "dtype": "int8",
+   "numpy_max_abs_diff": 0
+  },
+  {
+   "layer": 22,
+   "op": "DEPTHWISE_CONV_2D",
+   "file": "22_depthwise_conv_2d.bin",
+   "shape": [
+    1,
+    14,
+    14,
+    512
+   ],
+   "dtype": "int8",
+   "numpy_max_abs_diff": 0
+  },
+  {
+   "layer": 23,
+   "op": "CONV_2D",
+   "file": "23_conv_2d.bin",
+   "shape": [
+    1,
+    14,
+    14,
+    512
+   ],
+   "dtype": "int8",
+   "numpy_max_abs_diff": 0
+  },
+  {
+   "layer": 24,
+   "op": "DEPTHWISE_CONV_2D",
+   "file": "24_depthwise_conv_2d.bin",
+   "shape": [
+    1,
+    7,
+    7,
+    512
+   ],
+   "dtype": "int8",
+   "numpy_max_abs_diff": 0
+  },
+  {
+   "layer": 25,
+   "op": "CONV_2D",
+   "file": "25_conv_2d.bin",
+   "shape": [
+    1,
+    7,
+    7,
+    1024
+   ],
+   "dtype": "int8",
+   "numpy_max_abs_diff": 0
+  },
+  {
+   "layer": 26,
+   "op": "DEPTHWISE_CONV_2D",
+   "file": "26_depthwise_conv_2d.bin",
+   "shape": [
+    1,
+    7,
+    7,
+    1024
+   ],
+   "dtype": "int8",
+   "numpy_max_abs_diff": 0
+  },
+  {
+   "layer": 27,
+   "op": "CONV_2D",
+   "file": "27_conv_2d.bin",
+   "shape": [
+    1,
+    7,
+    7,
+    1024
+   ],
+   "dtype": "int8",
+   "numpy_max_abs_diff": 0
+  },
+  {
+   "layer": 28,
+   "op": "MEAN",
+   "file": "28_mean.bin",
+   "shape": [
+    1,
+    1,
+    1,
+    1024
+   ],
+   "dtype": "int8"
+  },
+  {
+   "layer": 29,
+   "op": "CONV_2D",
+   "file": "29_conv_2d.bin",
+   "shape": [
+    1,
+    1,
+    1,
+    1001
+   ],
+   "dtype": "int8",
+   "numpy_max_abs_diff": 0
+  },
+  {
+   "layer": 30,
+   "op": "RESHAPE",
+   "file": "30_reshape.bin",
+   "shape": [
+    1,
+    1001
+   ],
+   "dtype": "int8"
+  },
+  {
+   "layer": 31,
+   "op": "SOFTMAX",
+   "file": "31_softmax.bin",
+   "shape": [
+    1,
+    1001
+   ],
+   "dtype": "int8"
+  },
+  {
+   "layer": 32,
+   "op": "QUANTIZE",
+   "file": "32_quantize.bin",
+   "shape": [
+    1,
+    1001
+   ],
+   "dtype": "uint8"
+  }
+ ],
+ "top5": [
+  {
+   "cls": 412,
+   "label": "apron",
+   "score_q": 90
+  },
+  {
+   "cls": 742,
+   "label": "prayer rug, prayer mat",
+   "score_q": 79
+  },
+  {
+   "cls": 736,
+   "label": "poncho",
+   "score_q": 12
+  },
+  {
+   "cls": 886,
+   "label": "velvet",
+   "score_q": 8
+  },
+  {
+   "cls": 972,
+   "label": "bubble",
+   "score_q": 7
+  }
+ ]
+}
