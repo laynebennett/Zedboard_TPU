@@ -101,7 +101,8 @@ map and the golden test vectors.
 - [ ] Copy our **completed** lab 7 VHDL (MAC, index_gen, output_storage, dequantization) and lab C++ framework into this repo.
 - [x] Download `tf2_mobilenet_v1_1.0_224_ptq.tflite` (+ `_edgetpu`, V2 equivalents, `imagenet_labels.txt`) from google-coral/test_data into `model/mobilenet_v1/` (see `model/README.md`). 
 - [ ] Vendor the TFLite `reference/integer_ops` headers + `common.h` into `sw/reference/tflite/` with the Apache 2.0 license.
-- [ ] Confirm the Vivado/Vitis version on the lab machines. Regenerate the lab 7 block design from `hw/vivado/lab7_base_bd.tcl` to check that the toolchain works.
+- [x] Confirm the Vivado/Vitis version on the lab machines: **Vivado 2020.1 / Vitis 2020.1**, the same version that generated `lab7_base_bd.tcl`.
+- [ ] Regenerate the lab 7 block design from `hw/vivado/lab7_base_bd.tcl` to check that the toolchain works.
 - [ ] Make the first commit on a feature branch and agree on branch and code-review conventions.
 - **Done when:** the lab 7 accelerator rebuilds from this repo and runs on the board.
 
@@ -124,14 +125,15 @@ map and the golden test vectors.
 - **Done when:** the C++ reference matches the golden dumps exactly and accuracy is recorded.
 
 ### Phase 3 — Hardware building blocks (Week 2, HW track)
-- [ ] `hw/rtl/mac/`: INT8 PE (signed 8×8 → 32-bit accumulate, optional DSP packing). Unit testbench in `hw/tb/unit/`.
+- [x] `hw/rtl/mac/piped_mac.vhd`: pipelined INT8 MAC from the lab 3 template (signed 8×8 → int32 accumulate, II = 1, 3-clock latency, AXI-Stream back-pressure). Chosen over `staged_mac`; see `docs/architecture/mac_selection.md`. Self-checking testbench `hw/tb/unit/piped_mac_tb.vhd` **passes in GHDL** (408 results, incl. random back-pressure); run `hw/scripts/sim_ghdl.ps1`.
+- [ ] Adapt `piped_mac` into the array PE once the dataflow is chosen **[ARCH]** (int32 bias load, operand forwarding to neighbours).
 - [ ] `hw/rtl/postproc/`: per-channel requantization, bit-exact with TFLite `MultiplyByQuantizedMultiplier` (saturating rounding doubling high-mul + rounding shift), + output offset, clamp (ReLU6 = clamp). Test it with vectors from Python and against `common.h`.
 - [ ] `hw/rtl/control/`: extend `conv_config.vhd` to the v1 register map.
 - [ ] Python vector generator in `hw/tb/gen/`, following the lab 7 `gen_conv_accelerator_tb.py` pattern.
 - **Done when:** each block passes its unit testbench against Python-generated expected values.
 
 ### Phase 4 — Array, buffering and control (Week 3) **[ARCH]**
-- [ ] `hw/rtl/array/`: parameterized (generic-sized) MAC/systolic array, including input skew and output de-skew if it is systolic.
+- [x] `hw/rtl/array/`: generic-sized (default 8×8) output-stationary systolic array of `piped_mac` PEs (input skew, PE grid, column collectors, output deskew); passes `systolic_array_tb` in GHDL (202 tiles). See `docs/architecture/systolic_array.md`.
 - [ ] `hw/rtl/buffers/`: weight buffer, activation buffer (double-buffered, ping-pong like lab 7's bank swap), accumulator storage.
 - [ ] `hw/rtl/control/`: tile sequencer / address generators, and the start/idle handshake.
 - [ ] `hw/rtl/top/`: new accelerator top and wrapper.

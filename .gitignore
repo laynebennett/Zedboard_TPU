@@ -34,3 +34,6 @@ __pycache__/
 build/
 *.o
 *.elf
+
+# local tools (GHDL simulator)
+tools/
