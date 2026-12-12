@@ -41,7 +41,6 @@ architecture behavioral of piped_mac is
     constant acc_w : integer := 32;
 
     attribute use_dsp : string;--vivado otherwise builds small 8x8 multipliers from luts
-    attribute use_dsp of behavioral : architecture is "yes";--also lets the accumulator pack into the same dsp48
 
     signal advance : std_logic;--whole pipe moves when the output register is free
 
@@ -57,6 +56,7 @@ architecture behavioral of piped_mac is
     signal s1_last : std_logic;
     signal s1_id : std_logic_vector(7 downto 0);
     signal s1_p : signed(2*w-1 downto 0);
+    attribute use_dsp of s1_p : signal is "yes";--only the multiply goes into a dsp48, the accumulator stays in fabric
 
     signal acc : signed(acc_w-1 downto 0);--stage 2: accumulator and output register
     signal acc_clear : std_logic;--next beat starts a new packet
