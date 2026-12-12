@@ -111,7 +111,7 @@ map and the golden test vectors.
 - [ ] Profile MobileNet V1 (and V2) per layer (MACs, weight bytes, activation bytes, arithmetic intensity) with a script in `model/scripts/`. This shows which layers dominate and what bandwidth is needed.
 - [ ] Back-of-envelope sweep: array size (e.g. 8×8, 16×16, 32×8) vs DSP/BRAM budget vs DDR bandwidth (HP port ≈ 1.2 GB/s per port at 150 MHz × 64-bit).
 - [ ] Decide: array shape and size, dataflow, on-chip buffer sizes and tiling, which layer types run in HW vs SW, target clock.
-- [ ] Write `docs/architecture/tpu_architecture.md`: block diagram, register map, memory map, tiling scheme.
+- [ ] Write `docs/architecture/tpu_architecture.md`: block diagram, register map, memory map, tiling scheme. **Drafted** (layer split, PB8/FB8 layouts, W-/A-resident tiling, blocks, register + memory map, per-layer estimate, §11 decisions) — awaiting partner sign-off.
 - **Done when:** both partners sign off on the architecture doc and the register map is frozen as v1.
 
 ### Phase 2 — Model, quantization and software reference (Weeks 1–2, SW track)
@@ -127,7 +127,7 @@ map and the golden test vectors.
 ### Phase 3 — Hardware building blocks (Week 2, HW track)
 - [x] `hw/rtl/mac/piped_mac.vhd`: pipelined INT8 MAC from the lab 3 template (signed 8×8 → int32 accumulate, II = 1, 3-clock latency, AXI-Stream back-pressure). Chosen over `staged_mac`; see `docs/architecture/mac_selection.md`. Self-checking testbench `hw/tb/unit/piped_mac_tb.vhd` **passes in GHDL** (408 results, incl. random back-pressure); run `hw/scripts/sim_ghdl.ps1`.
 - [ ] Adapt `piped_mac` into the array PE once the dataflow is chosen **[ARCH]** (int32 bias load, operand forwarding to neighbours).
-- [x] `hw/rtl/postproc/requant.vhd`: per-channel requantization, bit-exact with TFLite `MultiplyByQuantizedMultiplier` (saturating rounding doubling high-mul + rounding shift), + output offset, clamp (ReLU6 = clamp). One value/clock, 11-clock latency, right shifts only (all V1/V2 layers). `requant_tb` **passes in GHDL** on 7,980 vectors from `hw/tb/gen/gen_requant_vectors.py`, incl. 5,480 real V1/V2 outputs checked against the TFLite golden dumps. See `docs/architecture/requant.md`. Vivado DSP count / timing still to check.
+- [x] `hw/rtl/postproc/requant.vhd`: per-channel requantization, bit-exact with TFLite `MultiplyByQuantizedMultiplier` (saturating rounding doubling high-mul + rounding shift), + output offset, clamp (ReLU6 = clamp). One value/clock, 11-clock latency, right shifts only (all V1/V2 layers). `requant_tb` **passes in GHDL** on 7,980 vectors from `hw/tb/gen/gen_requant_vectors.py`, incl. 5,480 real V1/V2 outputs checked against the TFLite golden dumps. See `docs/architecture/requant.md`. OOC implementation (Vivado 2020.1, 150 MHz): **4 DSP48E1, WNS positive**. 8 full-rate lanes = 32 DSPs → 160 of 220 with the array.
 - [ ] `hw/rtl/control/`: extend `conv_config.vhd` to the v1 register map.
 - [ ] Python vector generator in `hw/tb/gen/`, following the lab 7 `gen_conv_accelerator_tb.py` pattern.
 - **Done when:** each block passes its unit testbench against Python-generated expected values.

@@ -85,8 +85,16 @@ These deliberate bugs are each caught:
 | no clamp | 2,461 |
 | zero point one stage late | 1,319 |
 
-## Not yet known (needs Vivado)
+## Synthesis result
 
-DSP count and timing haven't been checked. A 32×32 multiply usually takes about 4 DSP48E1s, so
-8 lanes would need about 32 of the roughly 92 DSPs left after the array. If that's too many, the
-lanes can share fewer units at a lower rate.
+Out-of-context implementation of one lane in Vivado 2020.1 (xc7z020-1, 150 MHz clock):
+**4 DSP48E1** for the 32×32 multiply, and **WNS positive**, so it meets 150 MHz.
+
+DSP budget with 8 full-rate lanes:
+
+| block | DSPs |
+|---|---|
+| 8×8 array (2 per PE) | 128 |
+| 8 requant lanes (4 each) | 32 |
+| **total** | **160 of 220 (73%)** |
+| left for everything else | 60 |

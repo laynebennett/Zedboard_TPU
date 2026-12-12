@@ -1,0 +1,103 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="requant" name="Requant">
+    <mxGraphModel dx="1198" dy="764" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="800" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="rq" parent="1" style="swimlane;startSize=0;html=1;whiteSpace=wrap;rounded=1;fillColor=#ffffff;strokeColor=#666666;fontStyle=1;arcSize=0;" value="&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;Requant" vertex="1">
+          <mxGeometry height="570" width="440" x="240" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="add" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;perimeterSpacing=0;arcSize=0;" value="Bias Add" vertex="1">
+          <mxGeometry height="44" width="200" x="280" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="pbias" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;arcSize=0;" value="in_bias" vertex="1">
+          <mxGeometry height="40" width="150" x="40" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pbias" edge="1" parent="1" source="pbias" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="add">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="mul" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;imageHeight=24;arcSize=0;" value="32×32 Multiply" vertex="1">
+          <mxGeometry height="44" width="200" x="280" y="195" as="geometry" />
+        </mxCell>
+        <mxCell id="pmult" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;arcSize=0;" value="in_mult" vertex="1">
+          <mxGeometry height="40" width="150" x="40" y="197" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pmult" edge="1" parent="1" source="pmult" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="mul">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_add_mul" edge="1" parent="1" source="add" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="mul">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="hmul" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;arcSize=0;" value="High Mul" vertex="1">
+          <mxGeometry height="44" width="200" x="280" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="e_mul_hmul" edge="1" parent="1" source="mul" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="hmul">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rsh" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;arcSize=0;" value="Rounding Shift" vertex="1">
+          <mxGeometry height="44" width="200" x="280" y="365" as="geometry" />
+        </mxCell>
+        <mxCell id="prsh" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;arcSize=0;" value="in_rshift" vertex="1">
+          <mxGeometry height="40" width="150" x="40" y="367" as="geometry" />
+        </mxCell>
+        <mxCell id="e_prsh" edge="1" parent="1" source="prsh" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="rsh">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_hmul_rsh" edge="1" parent="1" source="hmul" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="rsh">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="zp" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;arcSize=0;" value="Zero Point Add" vertex="1">
+          <mxGeometry height="44" width="200" x="280" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="pzp" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;arcSize=0;" value="in_zp" vertex="1">
+          <mxGeometry height="40" width="150" x="40" y="452" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pzp" edge="1" parent="1" source="pzp" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="zp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_rsh_zp" edge="1" parent="1" source="rsh" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="zp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="clamp" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;arcSize=0;" value="Clamp" vertex="1">
+          <mxGeometry height="44" width="200" x="280" y="535" as="geometry" />
+        </mxCell>
+        <mxCell id="pmm" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;arcSize=0;" value="in_min, in_max" vertex="1">
+          <mxGeometry height="40" width="150" x="40" y="537" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pmm" edge="1" parent="1" source="pmm" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="clamp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_zp_clamp" edge="1" parent="1" source="zp" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="clamp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="acc" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;arcSize=0;" value="in_acc" vertex="1">
+          <mxGeometry height="40" width="120" x="320" as="geometry" />
+        </mxCell>
+        <mxCell id="e_acc" edge="1" parent="1" source="acc" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="add">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;arcSize=0;" value="out_data" vertex="1">
+          <mxGeometry height="40" width="120" x="320" y="680" as="geometry" />
+        </mxCell>
+        <mxCell id="e_out" edge="1" parent="1" source="clamp" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="out">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="dly" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;horizontal=0;arcSize=0;" value="Valid / Last Delay" vertex="1">
+          <mxGeometry height="469" width="100" x="540" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="vin" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;arcSize=0;" value="in_valid, in_last" vertex="1">
+          <mxGeometry height="40" width="140" x="520" as="geometry" />
+        </mxCell>
+        <mxCell id="vout" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;arcSize=0;" value="out_valid, out_last" vertex="1">
+          <mxGeometry height="40" width="140" x="520" y="680" as="geometry" />
+        </mxCell>
+        <mxCell id="e_vin" edge="1" parent="1" source="vin" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="dly">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_vout" edge="1" parent="1" source="dly" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="vout">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
