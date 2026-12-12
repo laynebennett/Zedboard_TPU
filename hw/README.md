@@ -7,7 +7,7 @@
 | `rtl/array/` | 8×8 output-stationary systolic array of `piped_mac` PEs: `systolic_array`, `systolic_pe`, `skew_buffer`, `column_collect` (see `docs/architecture/systolic_array.md`). |
 | `rtl/control/` | AXI-Lite register file (`conv_config`), address/index generation, operand streaming. |
 | `rtl/buffers/` | On-chip weight / activation / accumulator buffers and output write-back. |
-| `rtl/postproc/` | Requantization (scale, zero point, ReLU/ReLU6, saturate). Starts from lab 7 `dequantization.vhd`. |
+| `rtl/postproc/` | Requantization (scale, zero point, ReLU/ReLU6, saturate). **`requant.vhd`**: bit-exact TFLite int32 → int8 requant, 1 value/clock (see `docs/architecture/requant.md`). `dequantization.vhd` is the lab 7 stub. |
 | `rtl/top/` | Accelerator top level and block-design wrapper. Currently the lab 7 versions. |
 | `tb/unit/` | One testbench per block. `piped_mac_tb.vhd` and `systolic_array_tb.vhd` are self-checking; `piped_mac_tb.do/.tcl` are the lab 3 waveform scripts. |
 | `tb/integration/` | Whole-accelerator testbenches. Lab 7 `conv_accelerator_tb.vhd` is here as a starting point. |

@@ -127,7 +127,7 @@ map and the golden test vectors.
 ### Phase 3 — Hardware building blocks (Week 2, HW track)
 - [x] `hw/rtl/mac/piped_mac.vhd`: pipelined INT8 MAC from the lab 3 template (signed 8×8 → int32 accumulate, II = 1, 3-clock latency, AXI-Stream back-pressure). Chosen over `staged_mac`; see `docs/architecture/mac_selection.md`. Self-checking testbench `hw/tb/unit/piped_mac_tb.vhd` **passes in GHDL** (408 results, incl. random back-pressure); run `hw/scripts/sim_ghdl.ps1`.
 - [ ] Adapt `piped_mac` into the array PE once the dataflow is chosen **[ARCH]** (int32 bias load, operand forwarding to neighbours).
-- [ ] `hw/rtl/postproc/`: per-channel requantization, bit-exact with TFLite `MultiplyByQuantizedMultiplier` (saturating rounding doubling high-mul + rounding shift), + output offset, clamp (ReLU6 = clamp). Test it with vectors from Python and against `common.h`.
+- [x] `hw/rtl/postproc/requant.vhd`: per-channel requantization, bit-exact with TFLite `MultiplyByQuantizedMultiplier` (saturating rounding doubling high-mul + rounding shift), + output offset, clamp (ReLU6 = clamp). One value/clock, 11-clock latency, right shifts only (all V1/V2 layers). `requant_tb` **passes in GHDL** on 7,980 vectors from `hw/tb/gen/gen_requant_vectors.py`, incl. 5,480 real V1/V2 outputs checked against the TFLite golden dumps. See `docs/architecture/requant.md`. Vivado DSP count / timing still to check.
 - [ ] `hw/rtl/control/`: extend `conv_config.vhd` to the v1 register map.
 - [ ] Python vector generator in `hw/tb/gen/`, following the lab 7 `gen_conv_accelerator_tb.py` pattern.
 - **Done when:** each block passes its unit testbench against Python-generated expected values.
@@ -138,7 +138,7 @@ map and the golden test vectors.
 - [ ] `hw/rtl/control/`: tile sequencer / address generators, and the start/idle handshake.
 - [ ] `hw/rtl/top/`: new accelerator top and wrapper.
 - [ ] Integration testbench: one full MobileNet V1 pointwise layer, then one tiled layer, compared with golden data.
-- [ ] Run out-of-context synthesis early to check timing and resource use at the target array size.
+- [x] Run out-of-context synthesis early to check timing and resource use at the target array size. 8×8 OOC implementation, Vivado 2020.1, xc7z020-1 @ 150 MHz: **WNS = +1.064 ns** (≈ 178 MHz max), **128 DSP48E1** (2 per PE: multiply + accumulator adder).
 - **Done when:** whole-layer simulation matches the golden activations and OOC synthesis meets timing.
 
 ### Phase 5 — ZedBoard integration (Week 4)

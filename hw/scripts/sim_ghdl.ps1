@@ -17,11 +17,13 @@ $Rtl = @(
     "hw\rtl\array\skew_buffer.vhd",
     "hw\rtl\array\systolic_pe.vhd",
     "hw\rtl\array\column_collect.vhd",
-    "hw\rtl\array\systolic_array.vhd"
+    "hw\rtl\array\systolic_array.vhd",
+    "hw\rtl\postproc\requant.vhd"
 )
 $Benches = [ordered]@{
     "piped_mac_tb"      = "hw\tb\unit\piped_mac_tb.vhd"
     "systolic_array_tb" = "hw\tb\unit\systolic_array_tb.vhd"
+    "requant_tb"        = "hw\tb\unit\requant_tb.vhd"
 }
 
 $root = Resolve-Path (Join-Path $PSScriptRoot "..\..")
