@@ -40,7 +40,8 @@ begin
 
     u_mac : entity work.piped_mac
         generic map(
-            c_data_width => data_w
+            c_data_width => data_w,
+            c_use_init => false--bias is added after the array, so the mac is a pure multiply-accumulate
         )
         port map(
             aclk => clk,
