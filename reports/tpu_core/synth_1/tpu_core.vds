@@ -1,0 +1,1303 @@
+#-----------------------------------------------------------
+# Vivado v2020.1 (64-bit)
+# SW Build 2902540 on Wed May 27 19:54:35 MDT 2020
+# IP Build 2902112 on Wed May 27 22:43:36 MDT 2020
+# Start of session at: Sat Dec 12 20:55:13 2026
+# Process ID: 8244
+# Current directory: /home/layneben/final_proj_487/cpre487/hw/vivado/tpu_core/tpu_core.runs/synth_1
+# Command line: vivado -log tpu_core.vds -product Vivado -mode batch -messageDb vivado.pb -notrace -source tpu_core.tcl
+# Log file: /home/layneben/final_proj_487/cpre487/hw/vivado/tpu_core/tpu_core.runs/synth_1/tpu_core.vds
+# Journal file: /home/layneben/final_proj_487/cpre487/hw/vivado/tpu_core/tpu_core.runs/synth_1/vivado.jou
+#-----------------------------------------------------------
+source tpu_core.tcl -notrace
+Command: synth_design -top tpu_core -part xc7z020clg484-1 -mode out_of_context
+Starting synth_design
+Attempting to get a license for feature 'Synthesis' and/or device 'xc7z020'
+INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xc7z020'
+INFO: [Device 21-403] Loading part xc7z020clg484-1
+INFO: [Synth 8-7079] Multithreading enabled for synth_design using a maximum of 4 processes.
+INFO: [Synth 8-7078] Launching helper process for spawning children vivado processes
+INFO: [Synth 8-7075] Helper process launched with PID 8285
+---------------------------------------------------------------------------------
+Starting RTL Elaboration : Time (s): cpu = 00:00:02 ; elapsed = 00:00:03 . Memory (MB): peak = 2361.242 ; gain = 12.832 ; free physical = 20889 ; free virtual = 40134
+---------------------------------------------------------------------------------
+INFO: [Synth 8-638] synthesizing module 'tpu_core' [/home/layneben/final_proj_487/cpre487/hw/rtl/top/tpu_core.vhd:111]
+	Parameter bram_lat bound to: 1 - type: integer 
+	Parameter byte_addr bound to: 1 - type: bool 
+INFO: [Synth 8-638] synthesizing module 'tpu_regs' [/home/layneben/final_proj_487/cpre487/hw/rtl/control/tpu_regs.vhd:72]
+	Parameter addr_w bound to: 6 - type: integer 
+	Parameter rows bound to: 8 - type: integer 
+	Parameter cols bound to: 8 - type: integer 
+INFO: [Synth 8-256] done synthesizing module 'tpu_regs' (1#1) [/home/layneben/final_proj_487/cpre487/hw/rtl/control/tpu_regs.vhd:72]
+INFO: [Synth 8-638] synthesizing module 'tile_sequencer' [/home/layneben/final_proj_487/cpre487/hw/rtl/control/tile_sequencer.vhd:43]
+	Parameter addr_w bound to: 14 - type: integer 
+	Parameter bram_lat bound to: 1 - type: integer 
+INFO: [Synth 8-256] done synthesizing module 'tile_sequencer' (2#1) [/home/layneben/final_proj_487/cpre487/hw/rtl/control/tile_sequencer.vhd:43]
+INFO: [Synth 8-638] synthesizing module 'systolic_array' [/home/layneben/final_proj_487/cpre487/hw/rtl/array/systolic_array.vhd:47]
+	Parameter rows bound to: 8 - type: integer 
+	Parameter cols bound to: 8 - type: integer 
+	Parameter data_w bound to: 8 - type: integer 
+INFO: [Synth 8-638] synthesizing module 'skew_buffer' [/home/layneben/final_proj_487/cpre487/hw/rtl/array/skew_buffer.vhd:22]
+	Parameter lanes bound to: 8 - type: integer 
+	Parameter width bound to: 10 - type: integer 
+	Parameter reverse bound to: 0 - type: bool 
+INFO: [Synth 8-256] done synthesizing module 'skew_buffer' (3#1) [/home/layneben/final_proj_487/cpre487/hw/rtl/array/skew_buffer.vhd:22]
+INFO: [Synth 8-638] synthesizing module 'skew_buffer__parameterized0' [/home/layneben/final_proj_487/cpre487/hw/rtl/array/skew_buffer.vhd:22]
+	Parameter lanes bound to: 8 - type: integer 
+	Parameter width bound to: 8 - type: integer 
+	Parameter reverse bound to: 0 - type: bool 
+INFO: [Synth 8-256] done synthesizing module 'skew_buffer__parameterized0' (3#1) [/home/layneben/final_proj_487/cpre487/hw/rtl/array/skew_buffer.vhd:22]
+INFO: [Synth 8-638] synthesizing module 'systolic_pe' [/home/layneben/final_proj_487/cpre487/hw/rtl/array/systolic_pe.vhd:33]
+	Parameter data_w bound to: 8 - type: integer 
+INFO: [Synth 8-638] synthesizing module 'piped_mac' [/home/layneben/final_proj_487/cpre487/hw/rtl/mac/piped_mac.vhd:40]
+	Parameter c_data_width bound to: 8 - type: integer 
+	Parameter c_use_init bound to: 0 - type: bool 
+INFO: [Synth 8-256] done synthesizing module 'piped_mac' (4#1) [/home/layneben/final_proj_487/cpre487/hw/rtl/mac/piped_mac.vhd:40]
+INFO: [Synth 8-256] done synthesizing module 'systolic_pe' (5#1) [/home/layneben/final_proj_487/cpre487/hw/rtl/array/systolic_pe.vhd:33]
+INFO: [Synth 8-638] synthesizing module 'column_collect' [/home/layneben/final_proj_487/cpre487/hw/rtl/array/column_collect.vhd:26]
+	Parameter rows bound to: 8 - type: integer 
+	Parameter row_w bound to: 3 - type: integer 
+	Parameter acc_w bound to: 32 - type: integer 
+INFO: [Synth 8-256] done synthesizing module 'column_collect' (6#1) [/home/layneben/final_proj_487/cpre487/hw/rtl/array/column_collect.vhd:26]
+INFO: [Synth 8-638] synthesizing module 'skew_buffer__parameterized1' [/home/layneben/final_proj_487/cpre487/hw/rtl/array/skew_buffer.vhd:22]
+	Parameter lanes bound to: 8 - type: integer 
+	Parameter width bound to: 36 - type: integer 
+	Parameter reverse bound to: 1 - type: bool 
+INFO: [Synth 8-256] done synthesizing module 'skew_buffer__parameterized1' (6#1) [/home/layneben/final_proj_487/cpre487/hw/rtl/array/skew_buffer.vhd:22]
+INFO: [Synth 8-256] done synthesizing module 'systolic_array' (7#1) [/home/layneben/final_proj_487/cpre487/hw/rtl/array/systolic_array.vhd:47]
+INFO: [Synth 8-638] synthesizing module 'param_loader' [/home/layneben/final_proj_487/cpre487/hw/rtl/control/param_loader.vhd:42]
+	Parameter addr_w bound to: 10 - type: integer 
+	Parameter bram_lat bound to: 1 - type: integer 
+INFO: [Synth 8-256] done synthesizing module 'param_loader' (8#1) [/home/layneben/final_proj_487/cpre487/hw/rtl/control/param_loader.vhd:42]
+INFO: [Synth 8-638] synthesizing module 'requant' [/home/layneben/final_proj_487/cpre487/hw/rtl/postproc/requant.vhd:34]
+INFO: [Synth 8-256] done synthesizing module 'requant' (9#1) [/home/layneben/final_proj_487/cpre487/hw/rtl/postproc/requant.vhd:34]
+INFO: [Synth 8-638] synthesizing module 'out_transpose' [/home/layneben/final_proj_487/cpre487/hw/rtl/postproc/out_transpose.vhd:39]
+	Parameter addr_w bound to: 14 - type: integer 
+Reason is one or more of the following :
+	1: RAM has multiple writes via different ports in same process. If RAM inferencing intended, write to one port per process. 
+	2: Unable to determine number of words or word size in RAM. 
+	3: No valid read/write found for RAM. 
+RAM "mat_reg" dissolved into registers
+INFO: [Synth 8-256] done synthesizing module 'out_transpose' (10#1) [/home/layneben/final_proj_487/cpre487/hw/rtl/postproc/out_transpose.vhd:39]
+INFO: [Synth 8-256] done synthesizing module 'tpu_core' (11#1) [/home/layneben/final_proj_487/cpre487/hw/rtl/top/tpu_core.vhd:111]
+---------------------------------------------------------------------------------
+Finished RTL Elaboration : Time (s): cpu = 00:00:03 ; elapsed = 00:00:04 . Memory (MB): peak = 2465.180 ; gain = 116.770 ; free physical = 20764 ; free virtual = 40013
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:04 ; elapsed = 00:00:05 . Memory (MB): peak = 2480.023 ; gain = 131.613 ; free physical = 20774 ; free virtual = 40024
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:04 ; elapsed = 00:00:05 . Memory (MB): peak = 2480.023 ; gain = 131.613 ; free physical = 20774 ; free virtual = 40024
+---------------------------------------------------------------------------------
+Netlist sorting complete. Time (s): cpu = 00:00:00.12 ; elapsed = 00:00:00.12 . Memory (MB): peak = 2480.023 ; gain = 0.000 ; free physical = 20756 ; free virtual = 40007
+INFO: [Project 1-570] Preparing netlist for logic optimization
+
+Processing XDC Constraints
+Initializing timing engine
+Parsing XDC File [/home/layneben/final_proj_487/cpre487/hw/vivado/tpu_core/tpu_core.srcs/constrs_1/new/tpu_core_ooc.xdc]
+Finished Parsing XDC File [/home/layneben/final_proj_487/cpre487/hw/vivado/tpu_core/tpu_core.srcs/constrs_1/new/tpu_core_ooc.xdc]
+Completed Processing XDC Constraints
+
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2664.711 ; gain = 0.000 ; free physical = 20641 ; free virtual = 39905
+INFO: [Project 1-111] Unisim Transformation Summary:
+No Unisim elements were transformed.
+
+Constraint Validation Runtime : Time (s): cpu = 00:00:00.30 ; elapsed = 00:00:00.12 . Memory (MB): peak = 2673.617 ; gain = 8.906 ; free physical = 20628 ; free virtual = 39892
+---------------------------------------------------------------------------------
+Finished Constraint Validation : Time (s): cpu = 00:00:08 ; elapsed = 00:00:10 . Memory (MB): peak = 2673.617 ; gain = 325.207 ; free physical = 20684 ; free virtual = 39949
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Loading Part and Timing Information
+---------------------------------------------------------------------------------
+Loading part: xc7z020clg484-1
+---------------------------------------------------------------------------------
+Finished Loading Part and Timing Information : Time (s): cpu = 00:00:08 ; elapsed = 00:00:10 . Memory (MB): peak = 2673.617 ; gain = 325.207 ; free physical = 20684 ; free virtual = 39949
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying 'set_property' XDC Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:08 ; elapsed = 00:00:10 . Memory (MB): peak = 2673.617 ; gain = 325.207 ; free physical = 20684 ; free virtual = 39949
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:09 ; elapsed = 00:00:12 . Memory (MB): peak = 2673.617 ; gain = 325.207 ; free physical = 20699 ; free virtual = 39965
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start RTL Component Statistics 
+---------------------------------------------------------------------------------
+Detailed RTL Component Info : 
++---Adders : 
+	   2 Input   64 Bit       Adders := 16    
+	   2 Input   33 Bit       Adders := 8     
+	   2 Input   32 Bit       Adders := 24    
+	   2 Input   16 Bit       Adders := 6     
+	   2 Input   14 Bit       Adders := 5     
+	   2 Input   12 Bit       Adders := 1     
+	   2 Input   10 Bit       Adders := 1     
+	   2 Input    7 Bit       Adders := 7     
+	   3 Input    7 Bit       Adders := 7     
+	   2 Input    6 Bit       Adders := 8     
+	   2 Input    3 Bit       Adders := 3     
+	   2 Input    2 Bit       Adders := 6     
++---Registers : 
+	               64 Bit    Registers := 33    
+	               36 Bit    Registers := 28    
+	               33 Bit    Registers := 8     
+	               32 Bit    Registers := 74    
+	               14 Bit    Registers := 7     
+	               11 Bit    Registers := 16    
+	               10 Bit    Registers := 29    
+	                8 Bit    Registers := 780   
+	                5 Bit    Registers := 56    
+	                4 Bit    Registers := 8     
+	                3 Bit    Registers := 5     
+	                2 Bit    Registers := 3     
+	                1 Bit    Registers := 543   
++---Multipliers : 
+	              32x32  Multipliers := 8     
++---RAMs : 
+	              768 Bit	(24 X 32 bit)          RAMs := 2     
+	              120 Bit	(24 X 5 bit)          RAMs := 1     
++---Muxes : 
+	   2 Input   64 Bit        Muxes := 8     
+	   2 Input   32 Bit        Muxes := 128   
+	   2 Input   14 Bit        Muxes := 9     
+	   2 Input   10 Bit        Muxes := 3     
+	   2 Input    8 Bit        Muxes := 16    
+	   2 Input    3 Bit        Muxes := 22    
+	   2 Input    2 Bit        Muxes := 5     
+	   2 Input    1 Bit        Muxes := 602   
+	   5 Input    1 Bit        Muxes := 128   
+	   8 Input    1 Bit        Muxes := 8     
+	  12 Input    1 Bit        Muxes := 13    
+---------------------------------------------------------------------------------
+Finished RTL Component Statistics 
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Part Resource Summary
+---------------------------------------------------------------------------------
+Part Resources:
+DSPs: 220 (col length:60)
+BRAMs: 280 (col length: RAMB18 60 RAMB36 30)
+---------------------------------------------------------------------------------
+Finished Part Resource Summary
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Cross Boundary and Area Optimization
+---------------------------------------------------------------------------------
+DSP Report: Generating DSP p3_reg, operation Mode is: (A2*B'')'.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: operator p30 is absorbed into DSP p3_reg.
+DSP Report: operator p30 is absorbed into DSP p3_reg.
+DSP Report: Generating DSP p4_reg, operation Mode is: (PCIN>>17)+(A2*B2)'.
+DSP Report: register mult_reg[2] is absorbed into DSP p4_reg.
+DSP Report: register p4_reg is absorbed into DSP p4_reg.
+DSP Report: register p4_reg is absorbed into DSP p4_reg.
+DSP Report: register p3_reg is absorbed into DSP p4_reg.
+DSP Report: operator p30 is absorbed into DSP p4_reg.
+DSP Report: operator p30 is absorbed into DSP p4_reg.
+DSP Report: Generating DSP p30, operation Mode is: PCIN+(A''*B'')'.
+DSP Report: register x2_reg is absorbed into DSP p30.
+DSP Report: register p3_reg is absorbed into DSP p30.
+DSP Report: register p30 is absorbed into DSP p30.
+DSP Report: register p3_reg is absorbed into DSP p30.
+DSP Report: register p4_reg is absorbed into DSP p30.
+DSP Report: operator p30 is absorbed into DSP p30.
+DSP Report: operator p30 is absorbed into DSP p30.
+DSP Report: Generating DSP p5_reg, operation Mode is: (PCIN>>17)+(A''*B'')'.
+DSP Report: register x2_reg is absorbed into DSP p5_reg.
+DSP Report: register p3_reg is absorbed into DSP p5_reg.
+DSP Report: register mult_reg[2] is absorbed into DSP p5_reg.
+DSP Report: register p3_reg is absorbed into DSP p5_reg.
+DSP Report: register p5_reg is absorbed into DSP p5_reg.
+DSP Report: register p4_reg is absorbed into DSP p5_reg.
+DSP Report: operator p30 is absorbed into DSP p5_reg.
+DSP Report: operator p30 is absorbed into DSP p5_reg.
+DSP Report: Generating DSP p3_reg, operation Mode is: (A2*B'')'.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: operator p30 is absorbed into DSP p3_reg.
+DSP Report: operator p30 is absorbed into DSP p3_reg.
+DSP Report: Generating DSP p4_reg, operation Mode is: (PCIN>>17)+(A2*B2)'.
+DSP Report: register mult_reg[2] is absorbed into DSP p4_reg.
+DSP Report: register p4_reg is absorbed into DSP p4_reg.
+DSP Report: register p4_reg is absorbed into DSP p4_reg.
+DSP Report: register p3_reg is absorbed into DSP p4_reg.
+DSP Report: operator p30 is absorbed into DSP p4_reg.
+DSP Report: operator p30 is absorbed into DSP p4_reg.
+DSP Report: Generating DSP p30, operation Mode is: PCIN+(A''*B'')'.
+DSP Report: register x2_reg is absorbed into DSP p30.
+DSP Report: register p3_reg is absorbed into DSP p30.
+DSP Report: register p30 is absorbed into DSP p30.
+DSP Report: register p3_reg is absorbed into DSP p30.
+DSP Report: register p4_reg is absorbed into DSP p30.
+DSP Report: operator p30 is absorbed into DSP p30.
+DSP Report: operator p30 is absorbed into DSP p30.
+DSP Report: Generating DSP p5_reg, operation Mode is: (PCIN>>17)+(A''*B'')'.
+DSP Report: register x2_reg is absorbed into DSP p5_reg.
+DSP Report: register p3_reg is absorbed into DSP p5_reg.
+DSP Report: register mult_reg[2] is absorbed into DSP p5_reg.
+DSP Report: register p3_reg is absorbed into DSP p5_reg.
+DSP Report: register p5_reg is absorbed into DSP p5_reg.
+DSP Report: register p4_reg is absorbed into DSP p5_reg.
+DSP Report: operator p30 is absorbed into DSP p5_reg.
+DSP Report: operator p30 is absorbed into DSP p5_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP s1_p_reg, operation Mode is: (A2*B2)'.
+DSP Report: register s0_b_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s0_a_reg is absorbed into DSP s1_p_reg.
+DSP Report: register s1_p_reg is absorbed into DSP s1_p_reg.
+DSP Report: operator s1_p0 is absorbed into DSP s1_p_reg.
+DSP Report: Generating DSP acc_reg, operation Mode is: ((C:0x0) or P)+A:B.
+DSP Report: register acc_reg is absorbed into DSP acc_reg.
+DSP Report: operator p_1_out is absorbed into DSP acc_reg.
+DSP Report: Generating DSP p3_reg, operation Mode is: (A2*B'')'.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: operator p30 is absorbed into DSP p3_reg.
+DSP Report: operator p30 is absorbed into DSP p3_reg.
+DSP Report: Generating DSP p4_reg, operation Mode is: (PCIN>>17)+(A2*B2)'.
+DSP Report: register mult_reg[2] is absorbed into DSP p4_reg.
+DSP Report: register p4_reg is absorbed into DSP p4_reg.
+DSP Report: register p4_reg is absorbed into DSP p4_reg.
+DSP Report: register p3_reg is absorbed into DSP p4_reg.
+DSP Report: operator p30 is absorbed into DSP p4_reg.
+DSP Report: operator p30 is absorbed into DSP p4_reg.
+DSP Report: Generating DSP p30, operation Mode is: PCIN+(A''*B'')'.
+DSP Report: register x2_reg is absorbed into DSP p30.
+DSP Report: register p3_reg is absorbed into DSP p30.
+DSP Report: register p30 is absorbed into DSP p30.
+DSP Report: register p3_reg is absorbed into DSP p30.
+DSP Report: register p4_reg is absorbed into DSP p30.
+DSP Report: operator p30 is absorbed into DSP p30.
+DSP Report: operator p30 is absorbed into DSP p30.
+DSP Report: Generating DSP p5_reg, operation Mode is: (PCIN>>17)+(A''*B'')'.
+DSP Report: register x2_reg is absorbed into DSP p5_reg.
+DSP Report: register p3_reg is absorbed into DSP p5_reg.
+DSP Report: register mult_reg[2] is absorbed into DSP p5_reg.
+DSP Report: register p3_reg is absorbed into DSP p5_reg.
+DSP Report: register p5_reg is absorbed into DSP p5_reg.
+DSP Report: register p4_reg is absorbed into DSP p5_reg.
+DSP Report: operator p30 is absorbed into DSP p5_reg.
+DSP Report: operator p30 is absorbed into DSP p5_reg.
+DSP Report: Generating DSP p3_reg, operation Mode is: (A2*B'')'.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: operator p30 is absorbed into DSP p3_reg.
+DSP Report: operator p30 is absorbed into DSP p3_reg.
+DSP Report: Generating DSP p4_reg, operation Mode is: (PCIN>>17)+(A2*B2)'.
+DSP Report: register mult_reg[2] is absorbed into DSP p4_reg.
+DSP Report: register p4_reg is absorbed into DSP p4_reg.
+DSP Report: register p4_reg is absorbed into DSP p4_reg.
+DSP Report: register p3_reg is absorbed into DSP p4_reg.
+DSP Report: operator p30 is absorbed into DSP p4_reg.
+DSP Report: operator p30 is absorbed into DSP p4_reg.
+DSP Report: Generating DSP p30, operation Mode is: PCIN+(A''*B'')'.
+DSP Report: register x2_reg is absorbed into DSP p30.
+DSP Report: register p3_reg is absorbed into DSP p30.
+DSP Report: register p30 is absorbed into DSP p30.
+DSP Report: register p3_reg is absorbed into DSP p30.
+DSP Report: register p4_reg is absorbed into DSP p30.
+DSP Report: operator p30 is absorbed into DSP p30.
+DSP Report: operator p30 is absorbed into DSP p30.
+DSP Report: Generating DSP p5_reg, operation Mode is: (PCIN>>17)+(A''*B'')'.
+DSP Report: register x2_reg is absorbed into DSP p5_reg.
+DSP Report: register p3_reg is absorbed into DSP p5_reg.
+DSP Report: register mult_reg[2] is absorbed into DSP p5_reg.
+DSP Report: register p3_reg is absorbed into DSP p5_reg.
+DSP Report: register p5_reg is absorbed into DSP p5_reg.
+DSP Report: register p4_reg is absorbed into DSP p5_reg.
+DSP Report: operator p30 is absorbed into DSP p5_reg.
+DSP Report: operator p30 is absorbed into DSP p5_reg.
+DSP Report: Generating DSP p3_reg, operation Mode is: (A2*B'')'.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: operator p30 is absorbed into DSP p3_reg.
+DSP Report: operator p30 is absorbed into DSP p3_reg.
+DSP Report: Generating DSP p4_reg, operation Mode is: (PCIN>>17)+(A2*B2)'.
+DSP Report: register mult_reg[2] is absorbed into DSP p4_reg.
+DSP Report: register p4_reg is absorbed into DSP p4_reg.
+DSP Report: register p4_reg is absorbed into DSP p4_reg.
+DSP Report: register p3_reg is absorbed into DSP p4_reg.
+DSP Report: operator p30 is absorbed into DSP p4_reg.
+DSP Report: operator p30 is absorbed into DSP p4_reg.
+DSP Report: Generating DSP p30, operation Mode is: PCIN+(A''*B'')'.
+DSP Report: register x2_reg is absorbed into DSP p30.
+DSP Report: register p3_reg is absorbed into DSP p30.
+DSP Report: register p30 is absorbed into DSP p30.
+DSP Report: register p3_reg is absorbed into DSP p30.
+DSP Report: register p4_reg is absorbed into DSP p30.
+DSP Report: operator p30 is absorbed into DSP p30.
+DSP Report: operator p30 is absorbed into DSP p30.
+DSP Report: Generating DSP p5_reg, operation Mode is: (PCIN>>17)+(A''*B'')'.
+DSP Report: register x2_reg is absorbed into DSP p5_reg.
+DSP Report: register p3_reg is absorbed into DSP p5_reg.
+DSP Report: register mult_reg[2] is absorbed into DSP p5_reg.
+DSP Report: register p3_reg is absorbed into DSP p5_reg.
+DSP Report: register p5_reg is absorbed into DSP p5_reg.
+DSP Report: register p4_reg is absorbed into DSP p5_reg.
+DSP Report: operator p30 is absorbed into DSP p5_reg.
+DSP Report: operator p30 is absorbed into DSP p5_reg.
+DSP Report: Generating DSP p3_reg, operation Mode is: (A2*B'')'.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: operator p30 is absorbed into DSP p3_reg.
+DSP Report: operator p30 is absorbed into DSP p3_reg.
+DSP Report: Generating DSP p4_reg, operation Mode is: (PCIN>>17)+(A2*B2)'.
+DSP Report: register mult_reg[2] is absorbed into DSP p4_reg.
+DSP Report: register p4_reg is absorbed into DSP p4_reg.
+DSP Report: register p4_reg is absorbed into DSP p4_reg.
+DSP Report: register p3_reg is absorbed into DSP p4_reg.
+DSP Report: operator p30 is absorbed into DSP p4_reg.
+DSP Report: operator p30 is absorbed into DSP p4_reg.
+DSP Report: Generating DSP p30, operation Mode is: PCIN+(A''*B'')'.
+DSP Report: register x2_reg is absorbed into DSP p30.
+DSP Report: register p3_reg is absorbed into DSP p30.
+DSP Report: register p30 is absorbed into DSP p30.
+DSP Report: register p3_reg is absorbed into DSP p30.
+DSP Report: register p4_reg is absorbed into DSP p30.
+DSP Report: operator p30 is absorbed into DSP p30.
+DSP Report: operator p30 is absorbed into DSP p30.
+DSP Report: Generating DSP p5_reg, operation Mode is: (PCIN>>17)+(A''*B'')'.
+DSP Report: register x2_reg is absorbed into DSP p5_reg.
+DSP Report: register p3_reg is absorbed into DSP p5_reg.
+DSP Report: register mult_reg[2] is absorbed into DSP p5_reg.
+DSP Report: register p3_reg is absorbed into DSP p5_reg.
+DSP Report: register p5_reg is absorbed into DSP p5_reg.
+DSP Report: register p4_reg is absorbed into DSP p5_reg.
+DSP Report: operator p30 is absorbed into DSP p5_reg.
+DSP Report: operator p30 is absorbed into DSP p5_reg.
+DSP Report: Generating DSP p3_reg, operation Mode is: (A2*B'')'.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: operator p30 is absorbed into DSP p3_reg.
+DSP Report: operator p30 is absorbed into DSP p3_reg.
+DSP Report: Generating DSP p4_reg, operation Mode is: (PCIN>>17)+(A2*B2)'.
+DSP Report: register mult_reg[2] is absorbed into DSP p4_reg.
+DSP Report: register p4_reg is absorbed into DSP p4_reg.
+DSP Report: register p4_reg is absorbed into DSP p4_reg.
+DSP Report: register p3_reg is absorbed into DSP p4_reg.
+DSP Report: operator p30 is absorbed into DSP p4_reg.
+DSP Report: operator p30 is absorbed into DSP p4_reg.
+DSP Report: Generating DSP p30, operation Mode is: PCIN+(A''*B'')'.
+DSP Report: register x2_reg is absorbed into DSP p30.
+DSP Report: register p3_reg is absorbed into DSP p30.
+DSP Report: register p30 is absorbed into DSP p30.
+DSP Report: register p3_reg is absorbed into DSP p30.
+DSP Report: register p4_reg is absorbed into DSP p30.
+DSP Report: operator p30 is absorbed into DSP p30.
+DSP Report: operator p30 is absorbed into DSP p30.
+DSP Report: Generating DSP p5_reg, operation Mode is: (PCIN>>17)+(A''*B'')'.
+DSP Report: register x2_reg is absorbed into DSP p5_reg.
+DSP Report: register p3_reg is absorbed into DSP p5_reg.
+DSP Report: register mult_reg[2] is absorbed into DSP p5_reg.
+DSP Report: register p3_reg is absorbed into DSP p5_reg.
+DSP Report: register p5_reg is absorbed into DSP p5_reg.
+DSP Report: register p4_reg is absorbed into DSP p5_reg.
+DSP Report: operator p30 is absorbed into DSP p5_reg.
+DSP Report: operator p30 is absorbed into DSP p5_reg.
+DSP Report: Generating DSP p3_reg, operation Mode is: (A2*B'')'.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: register p3_reg is absorbed into DSP p3_reg.
+DSP Report: operator p30 is absorbed into DSP p3_reg.
+DSP Report: operator p30 is absorbed into DSP p3_reg.
+DSP Report: Generating DSP p4_reg, operation Mode is: (PCIN>>17)+(A2*B2)'.
+DSP Report: register mult_reg[2] is absorbed into DSP p4_reg.
+DSP Report: register p4_reg is absorbed into DSP p4_reg.
+DSP Report: register p4_reg is absorbed into DSP p4_reg.
+DSP Report: register p3_reg is absorbed into DSP p4_reg.
+DSP Report: operator p30 is absorbed into DSP p4_reg.
+DSP Report: operator p30 is absorbed into DSP p4_reg.
+DSP Report: Generating DSP p30, operation Mode is: PCIN+(A''*B'')'.
+DSP Report: register x2_reg is absorbed into DSP p30.
+DSP Report: register p3_reg is absorbed into DSP p30.
+DSP Report: register p30 is absorbed into DSP p30.
+DSP Report: register p3_reg is absorbed into DSP p30.
+DSP Report: register p4_reg is absorbed into DSP p30.
+DSP Report: operator p30 is absorbed into DSP p30.
+DSP Report: operator p30 is absorbed into DSP p30.
+DSP Report: Generating DSP p5_reg, operation Mode is: (PCIN>>17)+(A''*B'')'.
+DSP Report: register x2_reg is absorbed into DSP p5_reg.
+DSP Report: register p3_reg is absorbed into DSP p5_reg.
+DSP Report: register mult_reg[2] is absorbed into DSP p5_reg.
+DSP Report: register p3_reg is absorbed into DSP p5_reg.
+DSP Report: register p5_reg is absorbed into DSP p5_reg.
+DSP Report: register p4_reg is absorbed into DSP p5_reg.
+DSP Report: operator p30 is absorbed into DSP p5_reg.
+DSP Report: operator p30 is absorbed into DSP p5_reg.
+---------------------------------------------------------------------------------
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:19 ; elapsed = 00:00:23 . Memory (MB): peak = 2673.617 ; gain = 325.207 ; free physical = 20582 ; free virtual = 39878
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP and Shift Register Reporting
+---------------------------------------------------------------------------------
+
+Distributed RAM: Preliminary Mapping	Report (see note below)
++------------+---------------------+-----------+----------------------+--------------+
+|Module Name | RTL Object          | Inference | Size (Depth x Width) | Primitives   | 
++------------+---------------------+-----------+----------------------+--------------+
+|tpu_core    | u_params/mult_r_reg | Implied   | 32 x 32              | RAM32M x 48	 | 
+|tpu_core    | u_params/bias_r_reg | Implied   | 32 x 32              | RAM32M x 48	 | 
+|tpu_core    | u_params/rsh_r_reg  | Implied   | 32 x 5               | RAM32M x 8	  | 
++------------+---------------------+-----------+----------------------+--------------+
+
+Note: The table above is a preliminary report that shows the Distributed RAMs at the current stage of the synthesis flow. Some Distributed RAMs may be reimplemented as non Distributed RAM primitives later in the synthesis flow. Multiple instantiated RAMs are reported only once.
+
+DSP: Preliminary Mapping	Report (see note below)
++------------+-----------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|Module Name | DSP Mapping           | A Size | B Size | C Size | D Size | P Size | AREG | BREG | CREG | DREG | ADREG | MREG | PREG | 
++------------+-----------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|requant     | (A2*B'')'             | 18     | 18     | -      | -      | 48     | 1    | 2    | -    | -    | -     | 1    | 0    | 
+|requant     | (PCIN>>17)+(A2*B2)'   | 18     | 15     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 1    | 1    | 
+|requant     | PCIN+(A''*B'')'       | 18     | 15     | -      | -      | 48     | 2    | 2    | -    | -    | -     | 1    | 0    | 
+|requant     | (PCIN>>17)+(A''*B'')' | 15     | 15     | -      | -      | 48     | 2    | 2    | -    | -    | -     | 1    | 1    | 
+|requant     | (A2*B'')'             | 18     | 18     | -      | -      | 48     | 1    | 2    | -    | -    | -     | 1    | 0    | 
+|requant     | (PCIN>>17)+(A2*B2)'   | 18     | 15     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 1    | 1    | 
+|requant     | PCIN+(A''*B'')'       | 18     | 15     | -      | -      | 48     | 2    | 2    | -    | -    | -     | 1    | 0    | 
+|requant     | (PCIN>>17)+(A''*B'')' | 15     | 15     | -      | -      | 48     | 2    | 2    | -    | -    | -     | 1    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|piped_mac   | (A2*B2)'              | 8      | 8      | -      | -      | 16     | 1    | 1    | -    | -    | -     | 1    | 0    | 
+|piped_mac   | ((C:0x0) or P)+A:B    | 14     | 18     | 18     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|requant     | (A2*B'')'             | 18     | 18     | -      | -      | 48     | 1    | 2    | -    | -    | -     | 1    | 0    | 
+|requant     | (PCIN>>17)+(A2*B2)'   | 18     | 15     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 1    | 1    | 
+|requant     | PCIN+(A''*B'')'       | 18     | 15     | -      | -      | 48     | 2    | 2    | -    | -    | -     | 1    | 0    | 
+|requant     | (PCIN>>17)+(A''*B'')' | 15     | 15     | -      | -      | 48     | 2    | 2    | -    | -    | -     | 1    | 1    | 
+|requant     | (A2*B'')'             | 18     | 18     | -      | -      | 48     | 1    | 2    | -    | -    | -     | 1    | 0    | 
+|requant     | (PCIN>>17)+(A2*B2)'   | 18     | 15     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 1    | 1    | 
+|requant     | PCIN+(A''*B'')'       | 18     | 15     | -      | -      | 48     | 2    | 2    | -    | -    | -     | 1    | 0    | 
+|requant     | (PCIN>>17)+(A''*B'')' | 15     | 15     | -      | -      | 48     | 2    | 2    | -    | -    | -     | 1    | 1    | 
+|requant     | (A2*B'')'             | 18     | 18     | -      | -      | 48     | 1    | 2    | -    | -    | -     | 1    | 0    | 
+|requant     | (PCIN>>17)+(A2*B2)'   | 18     | 15     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 1    | 1    | 
+|requant     | PCIN+(A''*B'')'       | 18     | 15     | -      | -      | 48     | 2    | 2    | -    | -    | -     | 1    | 0    | 
+|requant     | (PCIN>>17)+(A''*B'')' | 15     | 15     | -      | -      | 48     | 2    | 2    | -    | -    | -     | 1    | 1    | 
+|requant     | (A2*B'')'             | 18     | 18     | -      | -      | 48     | 1    | 2    | -    | -    | -     | 1    | 0    | 
+|requant     | (PCIN>>17)+(A2*B2)'   | 18     | 15     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 1    | 1    | 
+|requant     | PCIN+(A''*B'')'       | 18     | 15     | -      | -      | 48     | 2    | 2    | -    | -    | -     | 1    | 0    | 
+|requant     | (PCIN>>17)+(A''*B'')' | 15     | 15     | -      | -      | 48     | 2    | 2    | -    | -    | -     | 1    | 1    | 
+|requant     | (A2*B'')'             | 18     | 18     | -      | -      | 48     | 1    | 2    | -    | -    | -     | 1    | 0    | 
+|requant     | (PCIN>>17)+(A2*B2)'   | 18     | 15     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 1    | 1    | 
+|requant     | PCIN+(A''*B'')'       | 18     | 15     | -      | -      | 48     | 2    | 2    | -    | -    | -     | 1    | 0    | 
+|requant     | (PCIN>>17)+(A''*B'')' | 15     | 15     | -      | -      | 48     | 2    | 2    | -    | -    | -     | 1    | 1    | 
+|requant     | (A2*B'')'             | 18     | 18     | -      | -      | 48     | 1    | 2    | -    | -    | -     | 1    | 0    | 
+|requant     | (PCIN>>17)+(A2*B2)'   | 18     | 15     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 1    | 1    | 
+|requant     | PCIN+(A''*B'')'       | 18     | 15     | -      | -      | 48     | 2    | 2    | -    | -    | -     | 1    | 0    | 
+|requant     | (PCIN>>17)+(A''*B'')' | 15     | 15     | -      | -      | 48     | 2    | 2    | -    | -    | -     | 1    | 1    | 
++------------+-----------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+
+Note: The table above is a preliminary report that shows the DSPs inferred at the current stage of the synthesis flow. Some DSP may be reimplemented as non DSP primitives later in the synthesis flow. Multiple instantiated DSPs are reported only once.
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP and Shift Register Reporting
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying XDC Timing Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Applying XDC Timing Constraints : Time (s): cpu = 00:00:23 ; elapsed = 00:00:27 . Memory (MB): peak = 2673.617 ; gain = 325.207 ; free physical = 20446 ; free virtual = 39750
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Timing Optimization
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Timing Optimization : Time (s): cpu = 00:00:27 ; elapsed = 00:00:32 . Memory (MB): peak = 2732.227 ; gain = 383.816 ; free physical = 20364 ; free virtual = 39668
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP and Shift Register Reporting
+---------------------------------------------------------------------------------
+
+Distributed RAM: Final Mapping	Report
++------------+---------------------+-----------+----------------------+--------------+
+|Module Name | RTL Object          | Inference | Size (Depth x Width) | Primitives   | 
++------------+---------------------+-----------+----------------------+--------------+
+|tpu_core    | u_params/mult_r_reg | Implied   | 32 x 32              | RAM32M x 48	 | 
+|tpu_core    | u_params/bias_r_reg | Implied   | 32 x 32              | RAM32M x 48	 | 
+|tpu_core    | u_params/rsh_r_reg  | Implied   | 32 x 5               | RAM32M x 8	  | 
++------------+---------------------+-----------+----------------------+--------------+
+
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP and Shift Register Reporting
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Technology Mapping
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Technology Mapping : Time (s): cpu = 00:00:30 ; elapsed = 00:00:35 . Memory (MB): peak = 2732.227 ; gain = 383.816 ; free physical = 20391 ; free virtual = 39694
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished IO Insertion : Time (s): cpu = 00:00:32 ; elapsed = 00:00:36 . Memory (MB): peak = 2732.227 ; gain = 383.816 ; free physical = 20391 ; free virtual = 39694
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Instances
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Instances : Time (s): cpu = 00:00:32 ; elapsed = 00:00:36 . Memory (MB): peak = 2732.227 ; gain = 383.816 ; free physical = 20391 ; free virtual = 39694
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Rebuilding User Hierarchy
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Rebuilding User Hierarchy : Time (s): cpu = 00:00:32 ; elapsed = 00:00:37 . Memory (MB): peak = 2732.227 ; gain = 383.816 ; free physical = 20394 ; free virtual = 39697
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Ports
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Ports : Time (s): cpu = 00:00:32 ; elapsed = 00:00:37 . Memory (MB): peak = 2732.227 ; gain = 383.816 ; free physical = 20394 ; free virtual = 39697
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:33 ; elapsed = 00:00:37 . Memory (MB): peak = 2732.227 ; gain = 383.816 ; free physical = 20394 ; free virtual = 39697
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Nets
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Nets : Time (s): cpu = 00:00:33 ; elapsed = 00:00:37 . Memory (MB): peak = 2732.227 ; gain = 383.816 ; free physical = 20394 ; free virtual = 39697
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP and Shift Register Reporting
+---------------------------------------------------------------------------------
+
+Static Shift Register Report:
++------------+----------------------------------------------------------+--------+-------+--------------+--------------------+-------------------+--------+---------+
+|Module Name | RTL Name                                                 | Length | Width | Reset Signal | Pull out first Reg | Pull out last Reg | SRL16E | SRLC32E | 
++------------+----------------------------------------------------------+--------+-------+--------------+--------------------+-------------------+--------+---------+
+|tpu_core    | gen_requant[7].u_rq/ovf_reg[6]                           | 4      | 8     | NO           | NO                 | YES               | 8      | 0       | 
+|tpu_core    | gen_requant[7].u_rq/rsh_reg[7][4]                        | 7      | 40    | NO           | NO                 | YES               | 40     | 0       | 
+|tpu_core    | gen_requant[3].u_rq/zp_reg[9][0]                         | 9      | 8     | NO           | NO                 | YES               | 8      | 0       | 
+|tpu_core    | gen_requant[3].u_rq/amax_reg[10][0]                      | 10     | 16    | NO           | NO                 | YES               | 16     | 0       | 
+|tpu_core    | u_array/u_skew_b/gen_lane[4].gen_delay.stages_reg[4][7]  | 4      | 8     | YES          | NO                 | YES               | 8      | 0       | 
+|tpu_core    | u_array/u_skew_b/gen_lane[5].gen_delay.stages_reg[5][7]  | 5      | 8     | YES          | NO                 | YES               | 8      | 0       | 
+|tpu_core    | u_array/u_skew_b/gen_lane[6].gen_delay.stages_reg[6][7]  | 6      | 8     | YES          | NO                 | YES               | 8      | 0       | 
+|tpu_core    | u_array/u_skew_b/gen_lane[7].gen_delay.stages_reg[7][7]  | 7      | 8     | YES          | NO                 | YES               | 8      | 0       | 
+|tpu_core    | u_array/u_skew_a/gen_lane[4].gen_delay.stages_reg[4][7]  | 4      | 8     | YES          | NO                 | YES               | 8      | 0       | 
+|tpu_core    | u_array/u_skew_a/gen_lane[5].gen_delay.stages_reg[5][7]  | 5      | 8     | YES          | NO                 | YES               | 8      | 0       | 
+|tpu_core    | u_array/u_skew_a/gen_lane[6].gen_delay.stages_reg[6][7]  | 6      | 8     | YES          | NO                 | YES               | 8      | 0       | 
+|tpu_core    | u_array/u_skew_a/gen_lane[7].gen_delay.stages_reg[7][7]  | 7      | 8     | YES          | NO                 | YES               | 8      | 0       | 
+|tpu_core    | u_array/u_deskew/gen_lane[0].gen_delay.stages_reg[7][35] | 7      | 36    | YES          | NO                 | YES               | 36     | 0       | 
+|tpu_core    | u_array/u_deskew/gen_lane[1].gen_delay.stages_reg[6][31] | 6      | 32    | YES          | NO                 | YES               | 32     | 0       | 
+|tpu_core    | u_array/u_deskew/gen_lane[2].gen_delay.stages_reg[5][31] | 5      | 32    | YES          | NO                 | YES               | 32     | 0       | 
+|tpu_core    | u_array/u_deskew/gen_lane[3].gen_delay.stages_reg[4][31] | 4      | 32    | YES          | NO                 | YES               | 32     | 0       | 
+|tpu_core    | gen_requant[0].u_rq/v_reg[11]                            | 11     | 2     | YES          | NO                 | YES               | 2      | 0       | 
++------------+----------------------------------------------------------+--------+-------+--------------+--------------------+-------------------+--------+---------+
+
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP and Shift Register Reporting
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Writing Synthesis Report
+---------------------------------------------------------------------------------
+
+Report BlackBoxes: 
++-+--------------+----------+
+| |BlackBox name |Instances |
++-+--------------+----------+
++-+--------------+----------+
+
+Report Cell Usage: 
++------+--------+------+
+|      |Cell    |Count |
++------+--------+------+
+|1     |CARRY4  |   802|
+|2     |DSP48E1 |   160|
+|9     |LUT1    |   380|
+|10    |LUT2    |  1631|
+|11    |LUT3    |  1104|
+|12    |LUT4    |   275|
+|13    |LUT5    |   739|
+|14    |LUT6    |  1865|
+|15    |MUXF7   |   134|
+|16    |MUXF8   |    64|
+|17    |RAM32M  |    96|
+|18    |SRL16E  |   270|
+|19    |FDRE    |  6586|
+|20    |FDSE    |   312|
++------+--------+------+
+---------------------------------------------------------------------------------
+Finished Writing Synthesis Report : Time (s): cpu = 00:00:33 ; elapsed = 00:00:37 . Memory (MB): peak = 2732.227 ; gain = 383.816 ; free physical = 20394 ; free virtual = 39697
+---------------------------------------------------------------------------------
+Synthesis finished with 0 errors, 0 critical warnings and 0 warnings.
+Synthesis Optimization Runtime : Time (s): cpu = 00:00:30 ; elapsed = 00:00:35 . Memory (MB): peak = 2732.227 ; gain = 190.223 ; free physical = 20463 ; free virtual = 39767
+Synthesis Optimization Complete : Time (s): cpu = 00:00:33 ; elapsed = 00:00:37 . Memory (MB): peak = 2732.234 ; gain = 383.816 ; free physical = 20463 ; free virtual = 39767
+INFO: [Project 1-571] Translating synthesized netlist
+Netlist sorting complete. Time (s): cpu = 00:00:00.09 ; elapsed = 00:00:00.10 . Memory (MB): peak = 2732.234 ; gain = 0.000 ; free physical = 20544 ; free virtual = 39850
+INFO: [Netlist 29-17] Analyzing 1256 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-570] Preparing netlist for logic optimization
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2764.242 ; gain = 0.000 ; free physical = 20497 ; free virtual = 39803
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 96 instances were transformed.
+  RAM32M => RAM32M (RAMD32(x6), RAMS32(x2)): 96 instances
+
+INFO: [Common 17-83] Releasing license: Synthesis
+40 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+synth_design completed successfully
+synth_design: Time (s): cpu = 00:00:39 ; elapsed = 00:00:44 . Memory (MB): peak = 2764.242 ; gain = 415.906 ; free physical = 20548 ; free virtual = 39854
+INFO: [Common 17-1381] The checkpoint '/home/layneben/final_proj_487/cpre487/hw/vivado/tpu_core/tpu_core.runs/synth_1/tpu_core.dcp' has been generated.
+INFO: [runtcl-4] Executing : report_utilization -file tpu_core_utilization_synth.rpt -pb tpu_core_utilization_synth.pb
+INFO: [Common 17-206] Exiting Vivado at Sat Dec 12 20:56:06 2026...

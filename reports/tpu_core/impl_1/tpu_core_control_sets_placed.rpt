@@ -1,0 +1,151 @@
+Copyright 1986-2020 Xilinx, Inc. All Rights Reserved.
+-------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2020.1 (lin64) Build 2902540 Wed May 27 19:54:35 MDT 2020
+| Date         : Sat Dec 12 20:57:24 2026
+| Host         : co2050-19.ece.iastate.edu running 64-bit unknown
+| Command      : report_control_sets -verbose -file tpu_core_control_sets_placed.rpt
+| Design       : tpu_core
+| Device       : xc7z020
+-------------------------------------------------------------------------------------
+
+Control Set Information
+
+Table of Contents
+-----------------
+1. Summary
+2. Histogram
+3. Flip-Flop Distribution
+4. Detailed Control Set Information
+
+1. Summary
+----------
+
++----------------------------------------------------------+-------+
+|                          Status                          | Count |
++----------------------------------------------------------+-------+
+| Total control sets                                       |    73 |
+|    Minimum number of control sets                        |    73 |
+|    Addition due to synthesis replication                 |     0 |
+|    Addition due to physical synthesis replication        |     0 |
+| Unused register locations in slices containing registers |    36 |
++----------------------------------------------------------+-------+
+* Control sets can be merged at opt_design using control_set_merge or merge_equivalent_drivers
+** Run report_qor_suggestions for automated merging and remapping suggestions
+
+
+2. Histogram
+------------
+
++--------------------+-------+
+|       Fanout       | Count |
++--------------------+-------+
+| Total control sets |    73 |
+| >= 0 to < 4        |     0 |
+| >= 4 to < 6        |     2 |
+| >= 6 to < 8        |     0 |
+| >= 8 to < 10       |     9 |
+| >= 10 to < 12      |     1 |
+| >= 12 to < 14      |     1 |
+| >= 14 to < 16      |     5 |
+| >= 16              |    55 |
++--------------------+-------+
+* Control sets can be remapped at either synth_design or opt_design
+
+
+3. Flip-Flop Distribution
+-------------------------
+
++--------------+-----------------------+------------------------+-----------------+--------------+
+| Clock Enable | Synchronous Set/Reset | Asynchronous Set/Reset | Total Registers | Total Slices |
++--------------+-----------------------+------------------------+-----------------+--------------+
+| No           | No                    | No                     |            3500 |          987 |
+| No           | No                    | Yes                    |               0 |            0 |
+| No           | Yes                   | No                     |            1794 |          587 |
+| Yes          | No                    | No                     |            1234 |          345 |
+| Yes          | No                    | Yes                    |               0 |            0 |
+| Yes          | Yes                   | No                     |             468 |          170 |
++--------------+-----------------------+------------------------+-----------------+--------------+
+
+
+4. Detailed Control Set Information
+-----------------------------------
+
++------------------+-----------------------------------------+--------------------------------+------------------+----------------+--------------+
+|   Clock Signal   |              Enable Signal              |        Set/Reset Signal        | Slice Load Count | Bel Load Count | Bels / Slice |
++------------------+-----------------------------------------+--------------------------------+------------------+----------------+--------------+
+|  s_axi_lite_aclk | u_regs/E[0]                             |                                |                2 |              5 |         2.50 |
+|  s_axi_lite_aclk |                                         | u_regs/p_0_in                  |                3 |              5 |         1.67 |
+|  s_axi_lite_aclk | u_transpose/mat[67][7]_i_1_n_0          |                                |                5 |              8 |         1.60 |
+|  s_axi_lite_aclk | u_transpose/mat[66][7]_i_1_n_0          |                                |                6 |              8 |         1.33 |
+|  s_axi_lite_aclk | u_transpose/mat[65][7]_i_1_n_0          |                                |                2 |              8 |         4.00 |
+|  s_axi_lite_aclk | u_transpose/mat[64][7]_i_1_n_0          |                                |                4 |              8 |         2.00 |
+|  s_axi_lite_aclk | u_transpose/mat[68][7]_i_1_n_0          |                                |                2 |              8 |         4.00 |
+|  s_axi_lite_aclk | u_transpose/mat[69][7]_i_1_n_0          |                                |                4 |              8 |         2.00 |
+|  s_axi_lite_aclk | u_transpose/mat[71][7]_i_1_n_0          |                                |                4 |              8 |         2.00 |
+|  s_axi_lite_aclk | u_transpose/mat[70][7]_i_1_n_0          |                                |                8 |              8 |         1.00 |
+|  s_axi_lite_aclk | u_regs/core_rstn_reg_2[0]               | u_regs/wr_bank                 |                2 |              8 |         4.00 |
+|  s_axi_lite_aclk | u_params/p_ptr[9]_i_1_n_0               |                                |                3 |             10 |         3.33 |
+|  s_axi_lite_aclk | u_seq/k                                 | u_seq/k[0]_i_1_n_0             |                3 |             12 |         4.00 |
+|  s_axi_lite_aclk | gen_requant[0].u_rq/f_cnt               |                                |                4 |             14 |         3.50 |
+|  s_axi_lite_aclk | gen_requant[0].u_rq/E[0]                |                                |                4 |             14 |         3.50 |
+|  s_axi_lite_aclk | u_seq/k[0]_i_1_n_0                      |                                |                5 |             14 |         2.80 |
+|  s_axi_lite_aclk |                                         | u_regs/core_rstn_reg           |                7 |             15 |         2.14 |
+|  s_axi_lite_aclk | u_regs/wr_bank                          |                                |                5 |             15 |         3.00 |
+|  s_axi_lite_aclk | u_params/ld_bank                        | u_params/ld_f[0]_i_1_n_0       |                4 |             16 |         4.00 |
+|  s_axi_lite_aclk | u_transpose/tiles                       | u_regs/done_f                  |                4 |             16 |         4.00 |
+|  s_axi_lite_aclk | u_seq/g                                 | u_regs/run_reg                 |                4 |             16 |         4.00 |
+|  s_axi_lite_aclk | u_seq/f[0]_i_2_n_0                      | u_seq/f[0]_i_1_n_0             |                4 |             16 |         4.00 |
+|  s_axi_lite_aclk | u_transpose/core_rstn_reg               | u_regs/core_rstn_reg_1         |                4 |             16 |         4.00 |
+|  s_axi_lite_aclk | gen_requant[0].u_rq/wr_bank3_out        | gen_requant[0].u_rq/f_cnt      |                4 |             16 |         4.00 |
+|  s_axi_lite_aclk | u_transpose/mat[30][7]_i_1_n_0          |                                |                9 |             24 |         2.67 |
+|  s_axi_lite_aclk | u_transpose/mat[27][7]_i_1_n_0          |                                |                7 |             24 |         3.43 |
+|  s_axi_lite_aclk | u_transpose/mat[56][7]_i_1_n_0          |                                |                7 |             24 |         3.43 |
+|  s_axi_lite_aclk | u_transpose/mat[61][7]_i_1_n_0          |                                |                6 |             24 |         4.00 |
+|  s_axi_lite_aclk | u_transpose/mat[60][7]_i_1_n_0          |                                |                5 |             24 |         4.80 |
+|  s_axi_lite_aclk | u_seq/a_ptr                             |                                |                9 |             28 |         3.11 |
+|  s_axi_lite_aclk |                                         | gen_requant[0].u_rq/p_0_in_0   |               12 |             32 |         2.67 |
+|  s_axi_lite_aclk | u_regs/r_a_base                         | u_regs/p_0_in                  |               18 |             32 |         1.78 |
+|  s_axi_lite_aclk | u_regs/r_num_f                          | u_regs/p_0_in                  |               16 |             32 |         2.00 |
+|  s_axi_lite_aclk | u_regs/r_num_g                          | u_regs/p_0_in                  |               11 |             32 |         2.91 |
+|  s_axi_lite_aclk | u_regs/r_num_k                          | u_regs/p_0_in                  |               12 |             32 |         2.67 |
+|  s_axi_lite_aclk | u_regs/r_o_base                         | u_regs/p_0_in                  |               14 |             32 |         2.29 |
+|  s_axi_lite_aclk | u_regs/r_o_stride                       | u_regs/p_0_in                  |               15 |             32 |         2.13 |
+|  s_axi_lite_aclk | u_regs/r_p_base                         | u_regs/p_0_in                  |               13 |             32 |         2.46 |
+|  s_axi_lite_aclk | u_regs/r_qparam                         | u_regs/p_0_in                  |               13 |             32 |         2.46 |
+|  s_axi_lite_aclk | u_regs/r_w_base                         | u_regs/p_0_in                  |               13 |             32 |         2.46 |
+|  s_axi_lite_aclk | u_regs/rd_data[31]_i_1_n_0              |                                |               21 |             32 |         1.52 |
+|  s_axi_lite_aclk | cycles                                  | u_regs/core_rstn_reg_1         |                8 |             32 |         4.00 |
+|  s_axi_lite_aclk | u_transpose/mat[57][7]_i_1_n_0          |                                |                6 |             32 |         5.33 |
+|  s_axi_lite_aclk |                                         | gen_requant[1].u_rq/p_0_in     |                8 |             32 |         4.00 |
+|  s_axi_lite_aclk |                                         | gen_requant[2].u_rq/p_0_in     |                8 |             32 |         4.00 |
+|  s_axi_lite_aclk |                                         | gen_requant[3].u_rq/p_0_in     |                8 |             32 |         4.00 |
+|  s_axi_lite_aclk |                                         | gen_requant[4].u_rq/p_0_in     |                7 |             32 |         4.57 |
+|  s_axi_lite_aclk |                                         | gen_requant[5].u_rq/p_0_in     |                7 |             32 |         4.57 |
+|  s_axi_lite_aclk |                                         | gen_requant[6].u_rq/p_0_in     |                9 |             32 |         3.56 |
+|  s_axi_lite_aclk |                                         | gen_requant[7].u_rq/p_0_in     |                6 |             32 |         5.33 |
+|  s_axi_lite_aclk | u_transpose/mat[34][7]_i_1_n_0          |                                |                6 |             32 |         5.33 |
+|  s_axi_lite_aclk | u_transpose/mat[58][7]_i_1_n_0          |                                |                8 |             32 |         4.00 |
+|  s_axi_lite_aclk | u_transpose/tiles                       | u_regs/core_rstn_reg_1         |                8 |             32 |         4.00 |
+|  s_axi_lite_aclk | u_transpose/mat[63][7]_i_1_n_0          |                                |                7 |             32 |         4.57 |
+|  s_axi_lite_aclk | u_transpose/mat[33][7]_i_1_n_0          |                                |                7 |             32 |         4.57 |
+|  s_axi_lite_aclk | u_transpose/mat[31][7]_i_1_n_0          |                                |                8 |             32 |         4.00 |
+|  s_axi_lite_aclk | u_transpose/mat[62][7]_i_1_n_0          |                                |               10 |             40 |         4.00 |
+|  s_axi_lite_aclk | u_transpose/mat[32][7]_i_1_n_0          |                                |                8 |             40 |         5.00 |
+|  s_axi_lite_aclk | u_transpose/mat[29][7]_i_1_n_0          |                                |                8 |             40 |         5.00 |
+|  s_axi_lite_aclk | u_transpose/mat[28][7]_i_1_n_0          |                                |                9 |             40 |         4.44 |
+|  s_axi_lite_aclk | u_transpose/mat[59][7]_i_1_n_0          |                                |               11 |             40 |         3.64 |
+|  s_axi_lite_aclk | u_transpose/mat[122][7]_i_1_n_0         |                                |                8 |             56 |         7.00 |
+|  s_axi_lite_aclk | u_transpose/mat[120][7]_i_1_n_0         |                                |                8 |             56 |         7.00 |
+|  s_axi_lite_aclk | u_transpose/mat[125][7]_i_1_n_0         |                                |                8 |             56 |         7.00 |
+|  s_axi_lite_aclk | u_transpose/mat[121][7]_i_1_n_0         |                                |                8 |             56 |         7.00 |
+|  s_axi_lite_aclk | u_transpose/mat[127][7]_i_1_n_0         |                                |                9 |             56 |         6.22 |
+|  s_axi_lite_aclk | u_transpose/mat[123][7]_i_1_n_0         |                                |                9 |             56 |         6.22 |
+|  s_axi_lite_aclk | u_transpose/mat[124][7]_i_1_n_0         |                                |                9 |             56 |         6.22 |
+|  s_axi_lite_aclk | u_transpose/mat[126][7]_i_1_n_0         |                                |                8 |             56 |         7.00 |
+|  s_axi_lite_aclk | u_regs/core_rstn_reg_2[0]               |                                |               68 |             78 |         1.15 |
+|  s_axi_lite_aclk | u_params/mult_r_reg_r1_0_31_0_5_i_1_n_0 |                                |               96 |            768 |         8.00 |
+|  s_axi_lite_aclk |                                         | u_array/u_deskew/core_rstn_reg |              512 |           1518 |         2.96 |
+|  s_axi_lite_aclk |                                         |                                |              987 |           3770 |         3.82 |
++------------------+-----------------------------------------+--------------------------------+------------------+----------------+--------------+
+
+

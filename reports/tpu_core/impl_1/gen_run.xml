@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenRun Id="impl_1" LaunchPart="xc7z020clg484-1" LaunchTime="1797130606">
+  <File Type="WBT-USG" Name="usage_statistics_webtalk.html"/>
+  <File Type="BITSTR-SYSDEF" Name="tpu_core.sysdef"/>
+  <File Type="BITSTR-LTX" Name="debug_nets.ltx"/>
+  <File Type="BITSTR-LTX" Name="tpu_core.ltx"/>
+  <File Type="BG-BGN" Name="tpu_core.bgn"/>
+  <File Type="NPI_FILE" Name="tpu_core.npi"/>
+  <File Type="BG-DRC" Name="tpu_core.drc"/>
+  <File Type="RNPI_FILE" Name="tpu_core.rnpi"/>
+  <File Type="CFI_FILE" Name="tpu_core.cfi"/>
+  <File Type="RCFI_FILE" Name="tpu_core.rcfi"/>
+  <File Type="PDI-FILE" Name="tpu_core.pdi"/>
+  <File Type="BITSTR-MMI" Name="tpu_core.mmi"/>
+  <File Type="BITSTR-BMM" Name="tpu_core_bd.bmm"/>
+  <File Type="BITSTR-NKY" Name="tpu_core.nky"/>
+  <File Type="BITSTR-RBT" Name="tpu_core.rbt"/>
+  <File Type="BITSTR-MSK" Name="tpu_core.msk"/>
+  <File Type="RBD_FILE" Name="tpu_core.rbd"/>
+  <File Type="BG-BIN" Name="tpu_core.bin"/>
+  <File Type="BG-BIT" Name="tpu_core.bit"/>
+  <File Type="POSTROUTE-PHYSOPT-BUS-SKEW-RPX" Name="tpu_core_bus_skew_postroute_physopted.rpx"/>
+  <File Type="POSTROUTE-PHYSOPT-BUS-SKEW-PB" Name="tpu_core_bus_skew_postroute_physopted.pb"/>
+  <File Type="POSTROUTE-PHYSOPT-BUS-SKEW" Name="tpu_core_bus_skew_postroute_physopted.rpt"/>
+  <File Type="RDI-RDI" Name="tpu_core.vdi"/>
+  <File Type="POSTROUTE-PHYSOPT-TIMING-RPX" Name="tpu_core_timing_summary_postroute_physopted.rpx"/>
+  <File Type="POSTROUTE-PHYSOPT-TIMING-PB" Name="tpu_core_timing_summary_postroute_physopted.pb"/>
+  <File Type="POSTROUTE-PHYSOPT-TIMING" Name="tpu_core_timing_summary_postroute_physopted.rpt"/>
+  <File Type="POSTROUTE-PHYSOPT-BLACKBOX-DCP" Name="tpu_core_postroute_physopt_bb.dcp"/>
+  <File Type="POSTROUTE-PHYSOPT-DCP" Name="tpu_core_postroute_physopt.dcp"/>
+  <File Type="ROUTE-BUS-SKEW" Name="tpu_core_bus_skew_routed.rpt"/>
+  <File Type="ROUTE-CLK" Name="tpu_core_clock_utilization_routed.rpt"/>
+  <File Type="ROUTE-SIMILARITY" Name="tpu_core_incremental_reuse_routed.rpt"/>
+  <File Type="ROUTE-TIMING-RPX" Name="tpu_core_timing_summary_routed.rpx"/>
+  <File Type="ROUTE-TIMING-PB" Name="tpu_core_timing_summary_routed.pb"/>
+  <File Type="ROUTE-TIMINGSUMMARY" Name="tpu_core_timing_summary_routed.rpt"/>
+  <File Type="ROUTE-STATUS-PB" Name="tpu_core_route_status.pb"/>
+  <File Type="ROUTE-STATUS" Name="tpu_core_route_status.rpt"/>
+  <File Type="ROUTE-PWR-RPX" Name="tpu_core_power_routed.rpx"/>
+  <File Type="PLACE-UTIL-PB" Name="tpu_core_utilization_placed.pb"/>
+  <File Type="PLACE-UTIL" Name="tpu_core_utilization_placed.rpt"/>
+  <File Type="PLACE-CLK" Name="tpu_core_clock_utilization_placed.rpt"/>
+  <File Type="PLACE-IO" Name="tpu_core_io_placed.rpt"/>
+  <File Type="PLACE-DCP" Name="tpu_core_placed.dcp"/>
+  <File Type="PWROPT-DCP" Name="tpu_core_pwropt.dcp"/>
+  <File Type="OPT-TIMING" Name="tpu_core_timing_summary_opted.rpt"/>
+  <File Type="PLACE-SIMILARITY" Name="tpu_core_incremental_reuse_placed.rpt"/>
+  <File Type="OPT-HWDEF" Name="tpu_core.hwdef"/>
+  <File Type="ROUTE-BUS-SKEW-RPX" Name="tpu_core_bus_skew_routed.rpx"/>
+  <File Type="REPORTS-TCL" Name="tpu_core_reports.tcl"/>
+  <File Type="PWROPT-DRC" Name="tpu_core_drc_pwropted.rpt"/>
+  <File Type="ROUTE-BUS-SKEW-PB" Name="tpu_core_bus_skew_routed.pb"/>
+  <File Type="PA-TCL" Name="tpu_core.tcl"/>
+  <File Type="INIT-TIMING" Name="tpu_core_timing_summary_init.rpt"/>
+  <File Type="PLACE-CTRL" Name="tpu_core_control_sets_placed.rpt"/>
+  <File Type="PWROPT-TIMING" Name="tpu_core_timing_summary_pwropted.rpt"/>
+  <File Type="PLACE-PRE-SIMILARITY" Name="tpu_core_incremental_reuse_pre_placed.rpt"/>
+  <File Type="OPT-DCP" Name="tpu_core_opt.dcp"/>
+  <File Type="OPT-DRC" Name="tpu_core_drc_opted.rpt"/>
+  <File Type="OPT-METHODOLOGY-DRC" Name="tpu_core_methodology_drc_opted.rpt"/>
+  <File Type="PLACE-TIMING" Name="tpu_core_timing_summary_placed.rpt"/>
+  <File Type="ROUTE-DRC" Name="tpu_core_drc_routed.rpt"/>
+  <File Type="POSTPLACE-PWROPT-DCP" Name="tpu_core_postplace_pwropt.dcp"/>
+  <File Type="POSTPLACE-PWROPT-TIMING" Name="tpu_core_timing_summary_postplace_pwropted.rpt"/>
+  <File Type="ROUTE-DRC-PB" Name="tpu_core_drc_routed.pb"/>
+  <File Type="PHYSOPT-DCP" Name="tpu_core_physopt.dcp"/>
+  <File Type="PHYSOPT-DRC" Name="tpu_core_drc_physopted.rpt"/>
+  <File Type="PHYSOPT-TIMING" Name="tpu_core_timing_summary_physopted.rpt"/>
+  <File Type="ROUTE-PWR" Name="tpu_core_power_routed.rpt"/>
+  <File Type="ROUTE-ERROR-DCP" Name="tpu_core_routed_error.dcp"/>
+  <File Type="ROUTE-METHODOLOGY-DRC-RPX" Name="tpu_core_methodology_drc_routed.rpx"/>
+  <File Type="ROUTE-DCP" Name="tpu_core_routed.dcp"/>
+  <File Type="ROUTE-METHODOLOGY-DRC-PB" Name="tpu_core_methodology_drc_routed.pb"/>
+  <File Type="ROUTE-BLACKBOX-DCP" Name="tpu_core_routed_bb.dcp"/>
+  <File Type="ROUTE-DRC-RPX" Name="tpu_core_drc_routed.rpx"/>
+  <File Type="ROUTE-METHODOLOGY-DRC" Name="tpu_core_methodology_drc_routed.rpt"/>
+  <File Type="ROUTE-PWR-SUM" Name="tpu_core_power_summary_routed.pb"/>
+  <FileSet Name="sources" Type="DesignSrcs" RelSrcDir="$PSRCDIR/sources_1">
+    <Filter Type="Srcs"/>
+    <File Path="$PPRDIR/../../rtl/array/column_collect.vhd">
+      <FileInfo>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/../../rtl/postproc/out_transpose.vhd">
+      <FileInfo>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/../../rtl/control/param_loader.vhd">
+      <FileInfo>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/../../rtl/mac/piped_mac.vhd">
+      <FileInfo>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/../../rtl/postproc/requant.vhd">
+      <FileInfo>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/../../rtl/array/skew_buffer.vhd">
+      <FileInfo>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/../../rtl/array/systolic_pe.vhd">
+      <FileInfo>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/../../rtl/array/systolic_array.vhd">
+      <FileInfo>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/../../rtl/control/tile_sequencer.vhd">
+      <FileInfo>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/../../rtl/control/tpu_regs.vhd">
+      <FileInfo>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/../../rtl/top/tpu_core.vhd">
+      <FileInfo>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <Config>
+      <Option Name="DesignMode" Val="RTL"/>
+      <Option Name="TopModule" Val="tpu_core"/>
+      <Option Name="TopAutoSet" Val="TRUE"/>
+    </Config>
+  </FileSet>
+  <FileSet Name="constrs_in" Type="Constrs" RelSrcDir="$PSRCDIR/constrs_1">
+    <Filter Type="Constrs"/>
+    <File Path="$PSRCDIR/constrs_1/new/tpu_core_ooc.xdc">
+      <FileInfo>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="implementation"/>
+      </FileInfo>
+    </File>
+    <Config>
+      <Option Name="ConstrsType" Val="XDC"/>
+    </Config>
+  </FileSet>
+  <FileSet Name="utils" Type="Utils" RelSrcDir="$PSRCDIR/utils_1">
+    <Filter Type="Utils"/>
+    <Config>
+      <Option Name="TopAutoSet" Val="TRUE"/>
+    </Config>
+  </FileSet>
+  <Strategy Version="1" Minor="2">
+    <StratHandle Name="Vivado Implementation Defaults" Flow="Vivado Implementation 2020">
+      <Desc>Default settings for Implementation.</Desc>
+    </StratHandle>
+    <Step Id="init_design"/>
+    <Step Id="opt_design"/>
+    <Step Id="power_opt_design"/>
+    <Step Id="place_design"/>
+    <Step Id="post_place_power_opt_design"/>
+    <Step Id="phys_opt_design"/>
+    <Step Id="route_design"/>
+    <Step Id="post_route_phys_opt_design"/>
+    <Step Id="write_bitstream"/>
+  </Strategy>
+</GenRun>
