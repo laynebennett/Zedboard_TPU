@@ -134,7 +134,7 @@ map and the golden test vectors.
 
 ### Phase 4 — Array, buffering and control (Week 3) **[ARCH]**
 - [x] `hw/rtl/array/`: generic-sized (default 8×8) output-stationary systolic array of `piped_mac` PEs (input skew, PE grid, column collectors, output deskew); passes `systolic_array_tb` in GHDL (202 tiles). See `docs/architecture/systolic_array.md`.
-- [ ] Buffers: A/W/O/P_BUF are `blk_mem_gen` IP in the block design (Phase 5), not RTL. `tpu_core` drives their port B; `hw/tb/common/tb_bram.vhd` models them in simulation.
+- [x] Buffers: A/W/O/P_BUF are `blk_mem_gen` IP in the block design (Phase 5), not RTL. `tpu_core` drives their port B; `hw/tb/common/tb_bram.vhd` models them in simulation.
 - [x] `hw/rtl/control/`: `tile_sequencer.vhd` (g/f/k loops, A/W addresses, BRAM latency matching) and `param_loader.vhd` (3-bank P_BUF prefetch for the 8 requant lanes); `hw/rtl/postproc/out_transpose.vhd` (rows → PB8 words into O_BUF).
 - [x] `hw/rtl/top/tpu_core.vhd`: regs + sequencer + array + param loader + 8 requant + transpose, with `bram_rtl` ports for the four buffers (module-reference ready). Start/done/busy, CYCLES/TILES, soft reset. OOC implementation (Vivado 2020.1, 150 MHz): **WNS positive, 160 DSP48E1**.
 - [ ] Integration testbench: one full MobileNet V1 pointwise layer, then one tiled layer, compared with golden data. **Partly done:** `hw/tb/integration/tpu_core_tb.vhd` passes 7 random jobs + a soft-reset rerun (1,352 O_BUF words) at BRAM latency 1 and 2; the real-layer run waits for `export_tflite.py --hw`.
@@ -142,7 +142,7 @@ map and the golden test vectors.
 - **Done when:** whole-layer simulation matches the golden activations and OOC synthesis meets timing.
 
 ### Phase 5 — ZedBoard integration (Week 4)
-- [ ] Block design: PS7 + CDMA (or AXI DMA on HP ports) + accelerator. Build scripts in `hw/scripts/`, export the XSA.
+- [x] Block design: PS7 + Clocking Wizard (150 MHz) + 64-bit CDMA on HP0 + SmartConnect + 4 BRAM controllers/buffers + `tpu_core` module reference. Bitstream: **WNS +0.096 ns**, no critical warnings, 160 DSPs, ~100 BRAM36. XSA exported. Block design TCL to save as `hw/vivado/tpu_bd.tcl`.
 - [ ] `sw/driver/`: register map header, DMA helpers (from `lab7_mlp_driver.h`), cache flush/invalidate, start and poll (or interrupt).
 - [ ] `sw/app/`: layer scheduler that runs supported layers on the accelerator and the rest on the CPU, using the reference code.
 - [ ] Bring-up order: memory test → single layer vs golden → full class CNN → full MobileNet V1 (→ V2 stretch).

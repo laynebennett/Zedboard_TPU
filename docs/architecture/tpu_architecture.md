@@ -15,9 +15,11 @@ This document covers the full accelerator around the parts already built and che
 | output transposer | `hw/rtl/postproc/out_transpose.vhd` | simulated in `tpu_core_tb`; built inside `tpu_core` |
 | core top level (all of the above + 8 requant lanes) | `hw/rtl/top/tpu_core.vhd` | `tpu_core_tb` passes at BRAM latency 1 and 2; out-of-context build meets 150 MHz (WNS positive), 160 DSPs |
 
-Still to build: the block design (buffers as `blk_mem_gen`, AXI BRAM controllers, CDMA, clocking
-wizard; §6) and the driver. `tpu_core_tb` uses random operands and parameters; the first real
-MobileNet layer test still needs `export_tflite.py --hw` (§12).
+**Block design built** (§6): bitstream generated in Vivado 2020.1 with WNS **+0.096 ns** at 150 MHz,
+no critical warnings, 160 DSPs and about 100 BRAM36 as estimated in §10. Addresses as in §8.
+
+Still to build: the driver and a board test. `tpu_core_tb` uses random operands and parameters;
+the first real MobileNet layer test still needs `export_tflite.py --hw` (§12).
 
 ## 1. Goals and fixed choices
 
@@ -162,6 +164,14 @@ fixed-latency and the sequencer never waits inside a job.
 
 ## 6. System (block design)
 
+**As built:** Zynq PS (ZedBoard preset, GP0 + 64-bit HP0), Clocking Wizard 100 → 150 MHz from
+FCLK0, one Processor System Reset, AXI CDMA (simple mode, 64-bit), one AXI SmartConnect
+(2 masters: GP0 and CDMA; 7 slaves: `tpu_core`, CDMA registers, 4 BRAM controllers, HP0), four
+AXI BRAM controllers (64-bit A/W/O, 128-bit P) and four `blk_mem_gen` buffers in BRAM Controller
+mode, true dual port, with `tpu_core` on port B. Everything runs on the 150 MHz clock.
+Timing margin is small (+0.096 ns). If later changes break it, the first fixes are register
+slices in the SmartConnect, or dropping to FCLK1 at about 142.9 MHz.
+
 Starting point: the lab 7 block design (`hw/vivado/lab7_base_bd.tcl`), with these changes:
 
 | item | lab 7 | v1 |
@@ -261,7 +271,8 @@ Expected accelerator-side latency is about 61–63 ms plus CPU layers, against C
    design's FIFOs.
 4. **CDMA in simple mode** with CPU-driven copies (lab 7 pattern), rather than scatter-gather DMA
    or a custom AXI master. The simplest option, at the cost of about 1 ms of CPU overhead.
-5. **Clock source:** Clocking Wizard at exactly 150 MHz, or FCLK1 at about 142.9 MHz.
+5. **Clock source:** Clocking Wizard at exactly 150 MHz, or FCLK1 at about 142.9 MHz. The built
+   block design uses the Clocking Wizard and meets timing (WNS +0.096 ns).
 6. **Register map** (§7) frozen as v1.
 7. **Polling for done** in v1; interrupt later if it helps.
 
