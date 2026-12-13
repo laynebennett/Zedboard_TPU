@@ -18,8 +18,35 @@ This document covers the full accelerator around the parts already built and che
 **Block design built** (§6): bitstream generated in Vivado 2020.1 with WNS **+0.096 ns** at 150 MHz,
 no critical warnings, 160 DSPs and about 100 BRAM36 as estimated in §10. Addresses as in §8.
 
-Still to build: the driver and a board test. `tpu_core_tb` uses random operands and parameters;
-the first real MobileNet layer test still needs `export_tflite.py --hw` (§12).
+**Works on the ZedBoard** (`software_testing/`, driver `sw/driver/tpu.c`): all 7 `tpu_core_tb`
+jobs give bit-exact outputs on the board, with every byte of O_BUF checked. The rejected start
+(K = 4) and the soft reset mid-job also behave as in simulation. Measured on the board:
+
+| job | G·K·F | cycles (ideal + overhead) | TPU | ARM model | speedup | A/W/P load | start → done seen by CPU |
+|---|---|---|---|---|---|---|---|
+| one tile | 1·8·1 | 46 (8 + 38) | 0.31 µs | 12.7 µs | 41× | 8 µs | 4.6 µs |
+| toy layer | 3·8·2 | 86 (48 + 38) | 0.57 µs | 63.9 µs | 111× | 8 µs | 4.6 µs |
+| im2col first layer | 4·27·4 | 470 (432 + 38) | 3.13 µs | 269.6 µs | 86× | 11 µs | 7.1 µs |
+| new filter group every tile | 8·8·8 | 550 (512 + 38) | 3.67 µs | 673.7 µs | 184× | 11 µs | 7.8 µs |
+| layer-3 shape | 6·32·8 | 1574 (1536 + 38) | 10.49 µs | 901.4 µs | 86× | 16 µs | 14.5 µs |
+| one filter group | 16·8·1 | 166 (128 + 38) | 1.11 µs | 166.9 µs | 151× | 9 µs | 5.2 µs |
+| large K | 2·300·3 | 1838 (1800 + 38) | 12.25 µs | 676.5 µs | 55× | 31 µs | 16.2 µs |
+
+- The overhead is exactly 38 cycles on every job, as in simulation.
+- The "ARM model" is the plain C++ model in `software_testing/src/tpu_ref.cpp` (-O3), not an
+  optimized CPU baseline, so the speedups are upper bounds.
+- **Fixed costs dominate at these sizes:**
+  - Each job costs the CPU about 4 µs beyond the TPU's own time: 10 AXI-Lite register writes plus
+    polling.
+  - Each CDMA copy costs 2–3 µs to set up.
+  - Reading back 128 KB of O_BUF takes 392 µs (about 335 MB/s), but that includes the cache
+    flush/invalidate of 128 KB. The CDMA's own bandwidth (link limit 1.2 GB/s at 64 bits ×
+    150 MHz) is still to be measured.
+- For MobileNet that means large jobs (a layer, or a big slice of one, per start), and loading the
+  next job's data while the current job runs.
+
+`tpu_core_tb` and the board test use random operands and parameters. The first real MobileNet layer
+test still needs `export_tflite.py --hw` (§12).
 
 ## 1. Goals and fixed choices
 

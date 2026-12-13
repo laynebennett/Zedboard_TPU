@@ -143,7 +143,8 @@ map and the golden test vectors.
 
 ### Phase 5 — ZedBoard integration (Week 4)
 - [x] Block design: PS7 + Clocking Wizard (150 MHz) + 64-bit CDMA on HP0 + SmartConnect + 4 BRAM controllers/buffers + `tpu_core` module reference. Bitstream: **WNS +0.096 ns**, no critical warnings, 160 DSPs, ~100 BRAM36. XSA exported. Block design TCL to save as `hw/vivado/tpu_bd.tcl`.
-- [ ] `sw/driver/`: register map header, DMA helpers (from `lab7_mlp_driver.h`), cache flush/invalidate, start and poll (or interrupt).
+- [x] `sw/driver/`: register map header, DMA helpers (from `lab7_mlp_driver.h`), cache flush/invalidate, start and poll (`tpu.h`/`tpu.c`).
+- [x] Board test through the lab Vitis harness (`software_testing/`): all 7 `tpu_core_tb` jobs bit-exact on the ZedBoard, overhead exactly 38 cycles as in simulation, 41–184× faster than the plain C++ model on the ARM. Per-job CPU cost about 4 µs and 2–3 µs per CDMA copy, so jobs must be large and loads overlapped (numbers in `tpu_architecture.md`).
 - [ ] `sw/app/`: layer scheduler that runs supported layers on the accelerator and the rest on the CPU, using the reference code.
 - [ ] Bring-up order: memory test → single layer vs golden → full class CNN → full MobileNet V1 (→ V2 stretch).
 - [ ] Timing harness: ARM global timer, separating compute, DMA, and CPU-fallback time per layer.
