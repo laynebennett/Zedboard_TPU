@@ -19,11 +19,6 @@ namespace {
 int errors = 0;
 const int8_t sentinel = (int8_t)(TPU_TEST_SENTINEL & 0xffu);
 
-void fail(const char* what) {
-    std::printf("  FAIL: %s\n", what);
-    errors++;
-}
-
 //runs the model on one job into a sentinel-filled copy of its o_buf region
 void ref_run(const tpu_test_job& t, std::vector<int8_t>& o) {
     o.assign(8u*t.o_words, sentinel);
@@ -64,6 +59,11 @@ void ref_tests() {
 }
 
 #ifdef ZEDBOARD
+
+void fail(const char* what) {
+    std::printf("  FAIL: %s\n", what);
+    errors++;
+}
 
 const uint32_t obuf_bytes = 8u*TPU_ABUF_WORDS;
 uint8_t o_back[8u*TPU_ABUF_WORDS] __attribute__((aligned(64)));//o_buf copied back to ddr
