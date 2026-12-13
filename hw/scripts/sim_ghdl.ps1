@@ -50,15 +50,17 @@ foreach ($t in $tops) {
     if (-not $Benches.Contains($t)) { throw "unknown testbench: $t (known: $($Benches.Keys -join ', '))" }
 }
 $sources = $Rtl + @($tops | ForEach-Object { $Benches[$_][0] } | Select-Object -Unique)
+# -frelaxed: tpu_core.vhd puts its vivado interface attributes in the architecture (where vivado's
+# module reference reads them); strict vhdl-2008 wants port attributes in the entity
 foreach ($src in $sources) {
-    & $ghdl -a --std=08 "--workdir=$work" $src
+    & $ghdl -a --std=08 -frelaxed -Wno-specs "--workdir=$work" $src
     if ($LASTEXITCODE -ne 0) { throw "analysis failed: $src" }
 }
 $failed = @()
 foreach ($t in $tops) {
     $entity = $Benches[$t][1]
     $runArgs = @($Benches[$t][2])
-    & $ghdl -r --std=08 "--workdir=$work" $entity @runArgs "--wave=$work\$t.ghw"
+    & $ghdl -r --std=08 -frelaxed -Wno-specs "--workdir=$work" $entity @runArgs "--wave=$work\$t.ghw"
     if ($LASTEXITCODE -ne 0) { $failed += $t }
 }
 if ($failed) { throw "simulation FAILED: $($failed -join ', ')" }

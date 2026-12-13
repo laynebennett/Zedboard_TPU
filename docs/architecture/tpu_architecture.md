@@ -9,11 +9,11 @@ This document covers the full accelerator around the parts already built and che
 |---|---|---|
 | 8×8 output-stationary systolic array | `hw/rtl/array/systolic_array.vhd` | simulated; out-of-context build meets 150 MHz (WNS +1.064 ns), 128 DSPs |
 | requantization lane | `hw/rtl/postproc/requant.vhd` | bit-exact against TFLite; out-of-context build meets 150 MHz, 4 DSPs |
-| register file | `hw/rtl/control/tpu_regs.vhd` | simulated in `tpu_core_tb`; not synthesized yet |
-| tile sequencer | `hw/rtl/control/tile_sequencer.vhd` | simulated in `tpu_core_tb`; not synthesized yet |
-| parameter loader | `hw/rtl/control/param_loader.vhd` | simulated in `tpu_core_tb`; not synthesized yet |
-| output transposer | `hw/rtl/postproc/out_transpose.vhd` | simulated in `tpu_core_tb`; not synthesized yet |
-| core top level (all of the above + 8 requant lanes) | `hw/rtl/top/tpu_core.vhd` | `tpu_core_tb` passes at BRAM latency 1 and 2; not synthesized yet |
+| register file | `hw/rtl/control/tpu_regs.vhd` | simulated in `tpu_core_tb`; built inside `tpu_core` |
+| tile sequencer | `hw/rtl/control/tile_sequencer.vhd` | simulated in `tpu_core_tb`; built inside `tpu_core` |
+| parameter loader | `hw/rtl/control/param_loader.vhd` | simulated in `tpu_core_tb`; built inside `tpu_core` |
+| output transposer | `hw/rtl/postproc/out_transpose.vhd` | simulated in `tpu_core_tb`; built inside `tpu_core` |
+| core top level (all of the above + 8 requant lanes) | `hw/rtl/top/tpu_core.vhd` | `tpu_core_tb` passes at BRAM latency 1 and 2; out-of-context build meets 150 MHz (WNS positive), 160 DSPs |
 
 Still to build: the block design (buffers as `blk_mem_gen`, AXI BRAM controllers, CDMA, clocking
 wizard; §6) and the driver. `tpu_core_tb` uses random operands and parameters; the first real
@@ -247,7 +247,7 @@ Expected accelerator-side latency is about 61–63 ms plus CPU layers, against C
 
 | resource | used | of | notes |
 |---|---|---|---|
-| DSP48E1 | 160 | 220 (73%) | array 128 + requant 32 (measured per block) |
+| DSP48E1 | 160 | 220 (73%) | array 128 + requant 32; confirmed by the `tpu_core` out-of-context build |
 | BRAM36 | ≈ 100 | 140 (71%) | A/W/O 32 each, P 4; CDMA and interconnect FIFOs extra |
 | LUT / FF | not yet measured | 53,200 / 106,400 | array + requant are small next to the block design |
 
@@ -273,7 +273,7 @@ Expected accelerator-side latency is about 61–63 ms plus CPU layers, against C
 3. `tpu_core`: **done** with random jobs (`hw/tb/gen/gen_tpu_core_vectors.py`: 7 jobs including
    K = 8 with a new filter group on every tile, K = 27 with offset bases and output gaps, K = 300,
    plus a soft reset mid-job). Still to do: run one whole 1×1 layer (layer 3) from PB8 golden input
-   to PB8 golden output, then an A-resident layer (layer 15), once step 1 exists. Then an
-   out-of-context build of `tpu_core` to check timing and LUT/FF use.
+   to PB8 golden output, then an A-resident layer (layer 15), once step 1 exists. The out-of-context
+   build of `tpu_core` is **done**: WNS positive at 150 MHz, 160 DSPs (LUT/FF not recorded yet).
 4. Block design changes (§6), bitstream, driver (`sw/driver/`), memory/CDMA bandwidth test on the board.
 5. Layer scheduler in `sw/app/` with CPU depthwise, mean and softmax. Full MobileNet V1 bit-exact.

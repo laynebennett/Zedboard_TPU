@@ -72,6 +72,11 @@ entity tpu_core is
 
         done_irq : out std_logic--level: status.done
     );
+end tpu_core;
+
+architecture rtl of tpu_core is
+
+    --vivado reads the interface attributes here, in the architecture (as in lab 7), not in the entity
     attribute x_interface_info : string;
     attribute x_interface_mode : string;
     attribute x_interface_info of bram_a_addr : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_A ADDR";
@@ -106,9 +111,6 @@ entity tpu_core is
     attribute x_interface_info of bram_p_we : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_P WE";
     attribute x_interface_info of bram_p_rst : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_P RST";
     attribute x_interface_mode of bram_p_addr : signal is "Master";
-end tpu_core;
-
-architecture rtl of tpu_core is
 
     signal clk : std_logic;
     signal rstn : std_logic;
