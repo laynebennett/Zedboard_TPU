@@ -9,9 +9,15 @@ This document covers the full accelerator around the parts already built and che
 |---|---|---|
 | 8×8 output-stationary systolic array | `hw/rtl/array/systolic_array.vhd` | simulated; out-of-context build meets 150 MHz (WNS +1.064 ns), 128 DSPs |
 | requantization lane | `hw/rtl/postproc/requant.vhd` | bit-exact against TFLite; out-of-context build meets 150 MHz, 4 DSPs |
+| register file | `hw/rtl/control/tpu_regs.vhd` | simulated in `tpu_core_tb`; not synthesized yet |
+| tile sequencer | `hw/rtl/control/tile_sequencer.vhd` | simulated in `tpu_core_tb`; not synthesized yet |
+| parameter loader | `hw/rtl/control/param_loader.vhd` | simulated in `tpu_core_tb`; not synthesized yet |
+| output transposer | `hw/rtl/postproc/out_transpose.vhd` | simulated in `tpu_core_tb`; not synthesized yet |
+| core top level (all of the above + 8 requant lanes) | `hw/rtl/top/tpu_core.vhd` | `tpu_core_tb` passes at BRAM latency 1 and 2; not synthesized yet |
 
-Everything else described here (buffers, sequencer, parameter loader, output transposer,
-registers, block design, driver) is still to build.
+Still to build: the block design (buffers as `blk_mem_gen`, AXI BRAM controllers, CDMA, clocking
+wizard; §6) and the driver. `tpu_core_tb` uses random operands and parameters; the first real
+MobileNet layer test still needs `export_tflite.py --hw` (§12).
 
 ## 1. Goals and fixed choices
 
@@ -137,6 +143,23 @@ and the output at most 100 KB.
 The array has no back-pressure and BRAM writes never stall, so the whole pipeline is
 fixed-latency and the sequencer never waits inside a job.
 
+**As built** (`hw/rtl/top/tpu_core.vhd`):
+
+- Tiles finish in the order they start, so instead of a tag FIFO the param loader and the
+  transposer each keep their own (g, f) counters, reset by the job's start.
+- The param loader holds **3 banks** of 8 entries and reads them back to back (8 clocks each).
+  At K = 8 a new bank is needed every 8 clocks, so the loader runs at exactly the rate needed.
+  A row that arrives before its bank is full sets STATUS.ERROR (it never happens in simulation).
+- The transposer is double-buffered: it writes a tile's 8 words on the 8 clocks after its last row.
+- The buffers are not in the core. It drives each buffer's port B with a lab 7-style `bram_rtl`
+  interface (`BRAM_A/W/O/P`). With the default `byte_addr = true` the addresses are byte addresses,
+  as `blk_mem_gen` uses in BRAM-controller mode (needed for an AXI BRAM controller on port A).
+  `bram_lat` (default 1) must match the port B read latency.
+- P_BUF is 128 bits wide, so its AXI BRAM controller is 128 bits wide (the interconnect converts
+  from the 64-bit CDMA side).
+- A job takes about G·F·K + 38 clocks at `bram_lat` = 1. For example, 48 tiles at K = 32 took 1,574 clocks
+  for 1,536 clocks of beats.
+
 ## 6. System (block design)
 
 Starting point: the lab 7 block design (`hw/vivado/lab7_base_bd.tcl`), with these changes:
@@ -157,8 +180,8 @@ ping-pong halves.
 
 | offset | name | access | bits |
 |---|---|---|---|
-| 0x00 | CTRL | W | [0] START (self-clearing), [1] SOFT_RESET |
-| 0x04 | STATUS | R / W1C | [0] BUSY, [1] DONE (sticky, write 1 to clear) |
+| 0x00 | CTRL | W | [0] START (self-clearing, also clears DONE), [1] SOFT_RESET (clears the datapath, keeps the registers) |
+| 0x04 | STATUS | R / W1C | [0] BUSY, [1] DONE (sticky, write 1 to clear), [2] ERROR (sticky, write 1 to clear: START while busy or with G = 0, F = 0 or K < 8, or a parameter underrun) |
 | 0x08 | VERSION | R | 0x0001_0000 (v1.0) |
 | 0x0C | CONFIG | R | [7:0] rows = 8, [15:8] cols = 8 |
 | 0x10 | NUM_G | RW | pixel groups in the job (G ≥ 1) |
@@ -245,8 +268,12 @@ Expected accelerator-side latency is about 61–63 ms plus CPU layers, against C
 ## 12. Build order after sign-off
 
 1. `export_tflite.py --hw`: FB8 weights + P_BUF table; golden PB8 activations.
-2. `out_transpose`, `param_loader`, `tile_sequencer`, `tpu_regs` with unit testbenches.
-3. `tpu_top`: integration testbench running one whole 1×1 layer (layer 3) from PB8 golden input
-   to PB8 golden output, then an A-resident layer (layer 15).
+2. `out_transpose`, `param_loader`, `tile_sequencer`, `tpu_regs`. **Done**, tested together
+   through `tpu_core_tb` rather than one unit testbench each.
+3. `tpu_core`: **done** with random jobs (`hw/tb/gen/gen_tpu_core_vectors.py`: 7 jobs including
+   K = 8 with a new filter group on every tile, K = 27 with offset bases and output gaps, K = 300,
+   plus a soft reset mid-job). Still to do: run one whole 1×1 layer (layer 3) from PB8 golden input
+   to PB8 golden output, then an A-resident layer (layer 15), once step 1 exists. Then an
+   out-of-context build of `tpu_core` to check timing and LUT/FF use.
 4. Block design changes (§6), bitstream, driver (`sw/driver/`), memory/CDMA bandwidth test on the board.
 5. Layer scheduler in `sw/app/` with CPU depthwise, mean and softmax. Full MobileNet V1 bit-exact.

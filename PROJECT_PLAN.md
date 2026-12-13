@@ -128,16 +128,16 @@ map and the golden test vectors.
 - [x] `hw/rtl/mac/piped_mac.vhd`: pipelined INT8 MAC from the lab 3 template (signed 8×8 → int32 accumulate, II = 1, 3-clock latency, AXI-Stream back-pressure). Chosen over `staged_mac`; see `docs/architecture/mac_selection.md`. Self-checking testbench `hw/tb/unit/piped_mac_tb.vhd` **passes in GHDL** (408 results, incl. random back-pressure); run `hw/scripts/sim_ghdl.ps1`.
 - [ ] Adapt `piped_mac` into the array PE once the dataflow is chosen **[ARCH]** (int32 bias load, operand forwarding to neighbours).
 - [x] `hw/rtl/postproc/requant.vhd`: per-channel requantization, bit-exact with TFLite `MultiplyByQuantizedMultiplier` (saturating rounding doubling high-mul + rounding shift), + output offset, clamp (ReLU6 = clamp). One value/clock, 11-clock latency, right shifts only (all V1/V2 layers). `requant_tb` **passes in GHDL** on 7,980 vectors from `hw/tb/gen/gen_requant_vectors.py`, incl. 5,480 real V1/V2 outputs checked against the TFLite golden dumps. See `docs/architecture/requant.md`. OOC implementation (Vivado 2020.1, 150 MHz): **4 DSP48E1, WNS positive**. 8 full-rate lanes = 32 DSPs → 160 of 220 with the array.
-- [ ] `hw/rtl/control/`: extend `conv_config.vhd` to the v1 register map.
-- [ ] Python vector generator in `hw/tb/gen/`, following the lab 7 `gen_conv_accelerator_tb.py` pattern.
+- [x] `hw/rtl/control/tpu_regs.vhd`: v1 register map (§7 of the architecture doc), AXI-Lite handshake from lab 7 `conv_config.vhd`, plus STATUS.ERROR.
+- [x] Python vector generators in `hw/tb/gen/`: `gen_requant_vectors.py`, `gen_tpu_core_vectors.py` (whole jobs → expected PB8 output).
 - **Done when:** each block passes its unit testbench against Python-generated expected values.
 
 ### Phase 4 — Array, buffering and control (Week 3) **[ARCH]**
 - [x] `hw/rtl/array/`: generic-sized (default 8×8) output-stationary systolic array of `piped_mac` PEs (input skew, PE grid, column collectors, output deskew); passes `systolic_array_tb` in GHDL (202 tiles). See `docs/architecture/systolic_array.md`.
-- [ ] `hw/rtl/buffers/`: weight buffer, activation buffer (double-buffered, ping-pong like lab 7's bank swap), accumulator storage.
-- [ ] `hw/rtl/control/`: tile sequencer / address generators, and the start/idle handshake.
-- [ ] `hw/rtl/top/`: new accelerator top and wrapper.
-- [ ] Integration testbench: one full MobileNet V1 pointwise layer, then one tiled layer, compared with golden data.
+- [ ] Buffers: A/W/O/P_BUF are `blk_mem_gen` IP in the block design (Phase 5), not RTL. `tpu_core` drives their port B; `hw/tb/common/tb_bram.vhd` models them in simulation.
+- [x] `hw/rtl/control/`: `tile_sequencer.vhd` (g/f/k loops, A/W addresses, BRAM latency matching) and `param_loader.vhd` (3-bank P_BUF prefetch for the 8 requant lanes); `hw/rtl/postproc/out_transpose.vhd` (rows → PB8 words into O_BUF).
+- [x] `hw/rtl/top/tpu_core.vhd`: regs + sequencer + array + param loader + 8 requant + transpose, with `bram_rtl` ports for the four buffers (module-reference ready). Start/done/busy, CYCLES/TILES, soft reset.
+- [ ] Integration testbench: one full MobileNet V1 pointwise layer, then one tiled layer, compared with golden data. **Partly done:** `hw/tb/integration/tpu_core_tb.vhd` passes 7 random jobs + a soft-reset rerun (1,352 O_BUF words) at BRAM latency 1 and 2; the real-layer run waits for `export_tflite.py --hw`.
 - [x] Run out-of-context synthesis early to check timing and resource use at the target array size. 8×8 OOC implementation, Vivado 2020.1, xc7z020-1 @ 150 MHz: **WNS = +1.064 ns** (≈ 178 MHz max), **128 DSP48E1** (2 per PE: multiply + accumulator adder).
 - **Done when:** whole-layer simulation matches the golden activations and OOC synthesis meets timing.
 

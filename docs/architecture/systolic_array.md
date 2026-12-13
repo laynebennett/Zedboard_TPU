@@ -1,5 +1,13 @@
 # 8×8 systolic array (`hw/rtl/array/`)
 
+> **Quick reference**
+> 1. **A tile** = 8 pixels (rows) × 8 output channels (columns).
+> 2. **K beats**: each clock, one input channel goes in, and every PE multiplies its pair and adds it to its own sum.
+> 3. **Finishing**: after K beats each PE's sum is done. It sends the result straight down its own wire to the column collect, then starts the next tile.
+> 4. **Out**: one pixel per clock, all 8 of its channels together, which then go through the 8 requant lanes.
+>
+> Everything else (skew, deskew, tile tags, the param loader) keeps these four steps lined up in time.
+
 An **output-stationary** INT8 systolic array of 64 `piped_mac` PEs. One tile computes
 `C[8×8] = A[8×K] · B[K×8]` with int32 results.
 

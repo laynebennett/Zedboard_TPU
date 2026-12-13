@@ -18,12 +18,23 @@ $Rtl = @(
     "hw\rtl\array\systolic_pe.vhd",
     "hw\rtl\array\column_collect.vhd",
     "hw\rtl\array\systolic_array.vhd",
-    "hw\rtl\postproc\requant.vhd"
+    "hw\rtl\postproc\requant.vhd",
+    "hw\rtl\control\tpu_regs.vhd",
+    "hw\rtl\control\tile_sequencer.vhd",
+    "hw\rtl\control\param_loader.vhd",
+    "hw\rtl\postproc\out_transpose.vhd",
+    "hw\rtl\top\tpu_core.vhd",
+    "hw\tb\common\tb_bram.vhd"
 )
+# name = source, entity, extra run arguments
+# tpu_core_tb runs twice: bram read latency 1 (blk_mem_gen without output register) and 2.
+# Its numeric_std warnings are off because the array's outputs are undefined until reset ends.
 $Benches = [ordered]@{
-    "piped_mac_tb"      = "hw\tb\unit\piped_mac_tb.vhd"
-    "systolic_array_tb" = "hw\tb\unit\systolic_array_tb.vhd"
-    "requant_tb"        = "hw\tb\unit\requant_tb.vhd"
+    "piped_mac_tb"      = @("hw\tb\unit\piped_mac_tb.vhd", "piped_mac_tb", @())
+    "systolic_array_tb" = @("hw\tb\unit\systolic_array_tb.vhd", "systolic_array_tb", @())
+    "requant_tb"        = @("hw\tb\unit\requant_tb.vhd", "requant_tb", @())
+    "tpu_core_tb"       = @("hw\tb\integration\tpu_core_tb.vhd", "tpu_core_tb", @("-gbram_lat=1", "--ieee-asserts=disable"))
+    "tpu_core_tb_lat2"  = @("hw\tb\integration\tpu_core_tb.vhd", "tpu_core_tb", @("-gbram_lat=2", "--ieee-asserts=disable"))
 }
 
 $root = Resolve-Path (Join-Path $PSScriptRoot "..\..")
@@ -35,14 +46,19 @@ New-Item -ItemType Directory -Force $work | Out-Null
 Remove-Item (Join-Path $work "work-obj08.cf") -ErrorAction SilentlyContinue  # fresh library each run
 
 if ($Top -eq "all") { $tops = @($Benches.Keys) } else { $tops = @($Top) }
-foreach ($src in $Rtl + @($tops | ForEach-Object { $Benches[$_] })) {
-    if (-not $src) { throw "unknown testbench: $Top (known: $($Benches.Keys -join ', '))" }
+foreach ($t in $tops) {
+    if (-not $Benches.Contains($t)) { throw "unknown testbench: $t (known: $($Benches.Keys -join ', '))" }
+}
+$sources = $Rtl + @($tops | ForEach-Object { $Benches[$_][0] } | Select-Object -Unique)
+foreach ($src in $sources) {
     & $ghdl -a --std=08 "--workdir=$work" $src
     if ($LASTEXITCODE -ne 0) { throw "analysis failed: $src" }
 }
 $failed = @()
 foreach ($t in $tops) {
-    & $ghdl -r --std=08 "--workdir=$work" $t "--wave=$work\$t.ghw"
+    $entity = $Benches[$t][1]
+    $runArgs = @($Benches[$t][2])
+    & $ghdl -r --std=08 "--workdir=$work" $entity @runArgs "--wave=$work\$t.ghw"
     if ($LASTEXITCODE -ne 0) { $failed += $t }
 }
 if ($failed) { throw "simulation FAILED: $($failed -join ', ')" }
