@@ -37,3 +37,7 @@ build/
 
 # local tools (GHDL simulator)
 tools/
+
+# software_testing (lab Vitis harness) build outputs
+software_testing/workspace*/
+software_testing/build/

@@ -57,5 +57,54 @@ NOTE: Program on zedboard will hang on std::cout or xil_printf after killing thi
 
 5) If code changes, run #3 again, if xsa changes, run #2 and #3 again.
 
+## TPU tests
+`src/main.cpp` runs `tpu_tests()` (`src/tpu_tests.cpp`). It uses the job data in
+`../sw/tests/tpu_core_jobs.h`: the 7 jobs `tpu_core_tb` checks in simulation.
+
+On the lab computer (`make build`, then `./build/main`), it runs the software model of a TPU job
+(`src/tpu_ref.cpp`, bit-exact with the hardware) on every job and compares the result with the
+expected outputs. That checks the job data and the requant math with no board.
+
+On the ZedBoard it runs the same model check, then:
+- VERSION/CONFIG, and a rejected start (K = 4 must set ERROR)
+- every job on the TPU, with the CDMA copying A/W/P in. Before each job all of O_BUF is filled
+  with a sentinel; afterwards all 128 KB are read back and every byte compared: the job's outputs,
+  the stride gaps, and everything outside the job.
+- CYCLES/TILES for each job (simulation gives G·F·K + 38), and the time on the TPU against the
+  software model on the ARM
+- a soft reset in the middle of a job, then a rerun
+
+It ends with `ALL TPU TESTS PASSED` or the number of failures.
+
+Steps, from this folder on the lab machine:
+1. Export the hardware from Vivado with the bitstream included, then create the workspace once per
+   XSA:
+   ```sh
+   ./scripts/create_vitis -xsa_path path/to/tpu_bd.xsa
+   ```
+   This also adds `../sw/driver` and `../sw/tests` to the include path; `src/tpu_driver.cpp`
+   compiles the driver `../sw/driver/tpu.c` into the app.
+2. Build, program and run (JTAG jumpers, board powered on, one USB cable to PROG):
+   ```sh
+   ./scripts/flash_vitis
+   ```
+   The output arrives over the JTAG UART in that terminal. Press Ctrl-C when it has printed the
+   result.
+3. After code changes, run step 2 again. After a new XSA, run step 1 again and let it delete the
+   old workspace.
+
+The driver uses the addresses in `docs/architecture/tpu_architecture.md` §8. If the Address Editor
+changes, update the `TPU_*_BASE` defines at the top of `../sw/driver/tpu.h`.
+
+If it fails:
+- Version is not `0x00010000`: the wrong bitstream or addresses. Re-export the XSA with the
+  bitstream and rerun `create_vitis`.
+- `cdma error`: a buffer or DDR isn't mapped in the CDMA's address space in the Address Editor.
+- `timeout`: the core never finished. Check tpu_core's clock and reset in the block design.
+- The model check fails on the lab computer: the job data or `tpu_ref.cpp` is wrong, not the
+  hardware.
+- Wrong O_BUF bytes: send the full output. The first wrong word and byte point to the part that
+  broke.
+
 ## Help! Zedboard library header files are not found!
 Make sure the `workspace` has been created using `./scripts/create_vitis ...` and make sure the C++ extension by Microsoft is installed and the Configuration Provider (bottom right corner) says `Zedboard`, not `Local`.

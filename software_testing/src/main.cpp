@@ -1,8 +1,9 @@
 #include <iostream>
 #include "Types.h"
+#include "tpu_tests.h"
 
 void run_tests(){
-	// TODO fill this out with software test for your MAC
+	tpu_tests();
 }
 
 #ifdef ZEDBOARD

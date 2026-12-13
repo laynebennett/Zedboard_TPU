@@ -51,7 +51,7 @@ CC_FLAGS_END += -pthread
 #	endif
 # endif
 
-INC = -Iinc
+INC = -Iinc -I../sw/driver -I../sw/tests	# tpu driver header and the generated tpu_core_tb job data
 SOURCE_FILES = $(call rwildcard, $(SDIR), *.cpp) $(call rwildcard, $(SDIR), *.c)	# Find all source files
 HEADER_FILES = $(call rwildcard, $(SDIR), *.h)  $(call rwildcard, $(SDIR), *.hpp)	# Find all header files
 DEPEND_FILES = $(call rwildcard, $(BDIR), *.d)

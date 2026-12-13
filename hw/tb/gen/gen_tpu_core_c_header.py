@@ -1,4 +1,4 @@
-"""Turn hw/tb/vectors/tpu_core_vectors.txt into sw/tests/tpu_core_jobs.h for the board test.
+"""Turn hw/tb/vectors/tpu_core_vectors.txt into sw/tests/tpu_core_jobs.h for software_testing/src/tpu_tests.cpp.
 
 The board runs exactly the jobs tpu_core_tb checks in simulation. Each job's A, W, P and expected O
 data are contiguous arrays (word n of each array belongs at buffer word base + n), 64-byte aligned

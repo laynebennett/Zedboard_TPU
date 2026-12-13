@@ -46,6 +46,11 @@ puts "Setting include path to include the framework folder and xilsd library"
 app config -name $params(project_name) -add include-path "../src/framework"
 app config -name $params(project_name) -add include-path "../src/zedboard"
 
+# TPU driver (src/tpu_driver.cpp compiles sw/driver/tpu.c) and the generated tpu_core_tb job data
+puts "Adding include paths for $params(framework_dir)/../sw/driver and $params(framework_dir)/../sw/tests"
+app config -name $params(project_name) -add include-path [file normalize $params(framework_dir)/../sw/driver]
+app config -name $params(project_name) -add include-path [file normalize $params(framework_dir)/../sw/tests]
+
 app config -name $params(project_name) -add compiler-misc "-std=c++17 -O3"
 app config -name $params(project_name) -add define-compiler-symbols "ZEDBOARD"
 app config -name $params(project_name) -add linker-misc "-Wl,--defsym=_HEAP_SIZE=0x8000000"
