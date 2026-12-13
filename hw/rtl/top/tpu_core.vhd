@@ -76,41 +76,42 @@ end tpu_core;
 
 architecture rtl of tpu_core is
 
-    --vivado reads the interface attributes here, in the architecture (as in lab 7), not in the entity
-    attribute x_interface_info : string;
-    attribute x_interface_mode : string;
-    attribute x_interface_info of bram_a_addr : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_A ADDR";
-    attribute x_interface_info of bram_a_clk : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_A CLK";
-    attribute x_interface_info of bram_a_din : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_A DIN";
-    attribute x_interface_info of bram_a_dout : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_A DOUT";
-    attribute x_interface_info of bram_a_en : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_A EN";
-    attribute x_interface_info of bram_a_we : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_A WE";
-    attribute x_interface_info of bram_a_rst : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_A RST";
-    attribute x_interface_mode of bram_a_addr : signal is "Master";
-    attribute x_interface_info of bram_w_addr : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_W ADDR";
-    attribute x_interface_info of bram_w_clk : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_W CLK";
-    attribute x_interface_info of bram_w_din : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_W DIN";
-    attribute x_interface_info of bram_w_dout : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_W DOUT";
-    attribute x_interface_info of bram_w_en : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_W EN";
-    attribute x_interface_info of bram_w_we : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_W WE";
-    attribute x_interface_info of bram_w_rst : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_W RST";
-    attribute x_interface_mode of bram_w_addr : signal is "Master";
-    attribute x_interface_info of bram_o_addr : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_O ADDR";
-    attribute x_interface_info of bram_o_clk : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_O CLK";
-    attribute x_interface_info of bram_o_din : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_O DIN";
-    attribute x_interface_info of bram_o_dout : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_O DOUT";
-    attribute x_interface_info of bram_o_en : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_O EN";
-    attribute x_interface_info of bram_o_we : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_O WE";
-    attribute x_interface_info of bram_o_rst : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_O RST";
-    attribute x_interface_mode of bram_o_addr : signal is "Master";
-    attribute x_interface_info of bram_p_addr : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_P ADDR";
-    attribute x_interface_info of bram_p_clk : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_P CLK";
-    attribute x_interface_info of bram_p_din : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_P DIN";
-    attribute x_interface_info of bram_p_dout : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_P DOUT";
-    attribute x_interface_info of bram_p_en : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_P EN";
-    attribute x_interface_info of bram_p_we : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_P WE";
-    attribute x_interface_info of bram_p_rst : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_P RST";
-    attribute x_interface_mode of bram_p_addr : signal is "Master";
+    --vivado reads the interface attributes here, in the architecture, not in the entity
+    --the attribute names stay uppercase to match lab 7's working module reference exactly
+    attribute X_INTERFACE_INFO : string;
+    attribute X_INTERFACE_MODE : string;
+    attribute X_INTERFACE_INFO of bram_a_addr : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_A ADDR";
+    attribute X_INTERFACE_INFO of bram_a_clk : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_A CLK";
+    attribute X_INTERFACE_INFO of bram_a_din : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_A DIN";
+    attribute X_INTERFACE_INFO of bram_a_dout : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_A DOUT";
+    attribute X_INTERFACE_INFO of bram_a_en : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_A EN";
+    attribute X_INTERFACE_INFO of bram_a_we : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_A WE";
+    attribute X_INTERFACE_INFO of bram_a_rst : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_A RST";
+    attribute X_INTERFACE_MODE of bram_a_addr : signal is "Master";
+    attribute X_INTERFACE_INFO of bram_w_addr : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_W ADDR";
+    attribute X_INTERFACE_INFO of bram_w_clk : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_W CLK";
+    attribute X_INTERFACE_INFO of bram_w_din : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_W DIN";
+    attribute X_INTERFACE_INFO of bram_w_dout : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_W DOUT";
+    attribute X_INTERFACE_INFO of bram_w_en : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_W EN";
+    attribute X_INTERFACE_INFO of bram_w_we : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_W WE";
+    attribute X_INTERFACE_INFO of bram_w_rst : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_W RST";
+    attribute X_INTERFACE_MODE of bram_w_addr : signal is "Master";
+    attribute X_INTERFACE_INFO of bram_o_addr : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_O ADDR";
+    attribute X_INTERFACE_INFO of bram_o_clk : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_O CLK";
+    attribute X_INTERFACE_INFO of bram_o_din : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_O DIN";
+    attribute X_INTERFACE_INFO of bram_o_dout : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_O DOUT";
+    attribute X_INTERFACE_INFO of bram_o_en : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_O EN";
+    attribute X_INTERFACE_INFO of bram_o_we : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_O WE";
+    attribute X_INTERFACE_INFO of bram_o_rst : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_O RST";
+    attribute X_INTERFACE_MODE of bram_o_addr : signal is "Master";
+    attribute X_INTERFACE_INFO of bram_p_addr : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_P ADDR";
+    attribute X_INTERFACE_INFO of bram_p_clk : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_P CLK";
+    attribute X_INTERFACE_INFO of bram_p_din : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_P DIN";
+    attribute X_INTERFACE_INFO of bram_p_dout : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_P DOUT";
+    attribute X_INTERFACE_INFO of bram_p_en : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_P EN";
+    attribute X_INTERFACE_INFO of bram_p_we : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_P WE";
+    attribute X_INTERFACE_INFO of bram_p_rst : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_P RST";
+    attribute X_INTERFACE_MODE of bram_p_addr : signal is "Master";
 
     signal clk : std_logic;
     signal rstn : std_logic;
