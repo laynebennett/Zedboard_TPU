@@ -80,6 +80,7 @@ architecture rtl of tpu_core is
     --the attribute names stay uppercase to match lab 7's working module reference exactly
     attribute X_INTERFACE_INFO : string;
     attribute X_INTERFACE_MODE : string;
+    attribute X_INTERFACE_PARAMETER : string;--declares port b's master as a bram controller, as blk_mem_gen expects
     attribute X_INTERFACE_INFO of bram_a_addr : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_A ADDR";
     attribute X_INTERFACE_INFO of bram_a_clk : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_A CLK";
     attribute X_INTERFACE_INFO of bram_a_din : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_A DIN";
@@ -88,6 +89,7 @@ architecture rtl of tpu_core is
     attribute X_INTERFACE_INFO of bram_a_we : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_A WE";
     attribute X_INTERFACE_INFO of bram_a_rst : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_A RST";
     attribute X_INTERFACE_MODE of bram_a_addr : signal is "Master";
+    attribute X_INTERFACE_PARAMETER of bram_a_addr : signal is "XIL_INTERFACENAME BRAM_A, MASTER_TYPE BRAM_CTRL, MEM_WIDTH 64, MEM_SIZE 131072, MEM_ECC NONE, READ_WRITE_MODE READ_WRITE";
     attribute X_INTERFACE_INFO of bram_w_addr : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_W ADDR";
     attribute X_INTERFACE_INFO of bram_w_clk : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_W CLK";
     attribute X_INTERFACE_INFO of bram_w_din : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_W DIN";
@@ -96,6 +98,7 @@ architecture rtl of tpu_core is
     attribute X_INTERFACE_INFO of bram_w_we : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_W WE";
     attribute X_INTERFACE_INFO of bram_w_rst : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_W RST";
     attribute X_INTERFACE_MODE of bram_w_addr : signal is "Master";
+    attribute X_INTERFACE_PARAMETER of bram_w_addr : signal is "XIL_INTERFACENAME BRAM_W, MASTER_TYPE BRAM_CTRL, MEM_WIDTH 64, MEM_SIZE 131072, MEM_ECC NONE, READ_WRITE_MODE READ_WRITE";
     attribute X_INTERFACE_INFO of bram_o_addr : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_O ADDR";
     attribute X_INTERFACE_INFO of bram_o_clk : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_O CLK";
     attribute X_INTERFACE_INFO of bram_o_din : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_O DIN";
@@ -104,6 +107,7 @@ architecture rtl of tpu_core is
     attribute X_INTERFACE_INFO of bram_o_we : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_O WE";
     attribute X_INTERFACE_INFO of bram_o_rst : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_O RST";
     attribute X_INTERFACE_MODE of bram_o_addr : signal is "Master";
+    attribute X_INTERFACE_PARAMETER of bram_o_addr : signal is "XIL_INTERFACENAME BRAM_O, MASTER_TYPE BRAM_CTRL, MEM_WIDTH 64, MEM_SIZE 131072, MEM_ECC NONE, READ_WRITE_MODE READ_WRITE";
     attribute X_INTERFACE_INFO of bram_p_addr : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_P ADDR";
     attribute X_INTERFACE_INFO of bram_p_clk : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_P CLK";
     attribute X_INTERFACE_INFO of bram_p_din : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_P DIN";
@@ -112,6 +116,7 @@ architecture rtl of tpu_core is
     attribute X_INTERFACE_INFO of bram_p_we : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_P WE";
     attribute X_INTERFACE_INFO of bram_p_rst : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM_P RST";
     attribute X_INTERFACE_MODE of bram_p_addr : signal is "Master";
+    attribute X_INTERFACE_PARAMETER of bram_p_addr : signal is "XIL_INTERFACENAME BRAM_P, MASTER_TYPE BRAM_CTRL, MEM_WIDTH 128, MEM_SIZE 16384, MEM_ECC NONE, READ_WRITE_MODE READ_WRITE";
 
     signal clk : std_logic;
     signal rstn : std_logic;
