@@ -18,15 +18,6 @@ hw/vivado/*/
 *.bit
 vitis_ws/
 
-# model artifacts (regenerate with model/scripts)
-*.pth
-*.tflite
-*.h5
-*.bin
-*.dat
-*.npy
-*.npz
-
 # Python / build
 __pycache__/
 .venv/
