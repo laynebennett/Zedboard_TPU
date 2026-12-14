@@ -16,9 +16,6 @@ hw/vivado/*/
 *.gen/
 *.xpr
 *.bit
-*.xsa
-!hw/vivado/tpu_bd.xsa
-# the exported hardware (with bitstream) for software_testing/scripts/create_vitis
 vitis_ws/
 
 # model artifacts (regenerate with model/scripts)
