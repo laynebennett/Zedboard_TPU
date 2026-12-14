@@ -45,9 +45,42 @@ jobs give bit-exact outputs on the board, with every byte of O_BUF checked. The 
 - For MobileNet that means large jobs (a layer, or a big slice of one, per start), and loading the
   next job's data while the current job runs.
 
-`tpu_core_tb` and the board test use random operands and parameters. The real model's TPU plan
-(`export_tflite.py --hw`, `model/scripts/export_hw.py`) is done and bit-exact in its NumPy model
-(§12); running it on the board needs the layer scheduler.
+With the v2 bitstream (depthwise, §13) the board test runs 13 jobs, including 6 depthwise jobs,
+all bit-exact; the depthwise overhead is exactly 45 cycles, as in simulation.
+
+**MobileNet V1 runs on the ZedBoard, bit-exact against TFLite on every layer.** The layer
+scheduler (`software_testing/src/model_tests.cpp`) walks the `--hw` plan: 289 steps, 84 TPU jobs,
+CDMA copies through the buffers and 3 CPU steps. All 28 TPU layers (including the 13 depthwise
+layers) and the CPU steps match the golden output for the Grace Hopper image; top-1 is 653
+(military uniform). Measured on the board:
+
+**The TPU is busy for only 58% of the end-to-end time.** The other 42% is the CPU steps and
+moving data (copies and cache maintenance), not the array.
+
+| | time | share |
+|---|---|---|
+| **whole network, end to end** | **138.1 ms** | 100% |
+| TPU busy (12.03 M clocks at 150 MHz) | 80.2 ms | 58% |
+| of which 1×1 layers / depthwise / first layer / classifier | 62.7 / 15.5 / 1.1 / 0.9 ms | |
+| CPU input quantize (layer 0) | 9.0 ms | 7% |
+| CPU im2col and its copies (layer 1, without its TPU time) | 15.9 ms | 12% |
+| CPU average pool (layer 28) | 1.6 ms | 1% |
+| everything else: CDMA copies, cache maintenance, job starts | 31.4 ms | 23% |
+
+- **Throughput:** 569 M MACs per inference = 1.14 GOP. That is 8.2 GOPS end to end and 14.2 GOPS
+  while the TPU runs, against a peak of 19.2 GOPS (64 MACs × 150 MHz). The array does useful work
+  on 74% of its busy clocks; the rest is depthwise's 1/8 use of the columns (§13.2) and the
+  per-job overhead.
+- **Depthwise:** 15.5 ms of TPU time, exactly the §13.8 estimate; 29.1 ms wall time with copies.
+- **Per layer:** a 14×14×512 1×1 layer takes 7.0 ms (6.1 ms on the TPU); the 112×112 layers spend
+  about half their time copying activations.
+- **For comparison:** the published CPU-only time on a 1.5 GHz Cortex-A53 is 164 ms; the Coral
+  Edge TPU takes 2.4 ms.
+- **Where the next speedups are:**
+  - the CPU steps (26.5 ms), which are plain loops: the input quantize is a 256-entry table lookup,
+    and the im2col could write words instead of bytes;
+  - the copies and cache maintenance (31.4 ms), which ping-pong buffer halves would overlap with
+    TPU time (§4, §13.7).
 
 ## 1. Goals and fixed choices
 
@@ -332,14 +365,16 @@ Expected accelerator-side latency is about 61–63 ms plus CPU layers, against C
    to PB8 golden output, then an A-resident layer (layer 15), once step 1 exists. The out-of-context
    build of `tpu_core` is **done**: WNS positive at 150 MHz, 160 DSPs (LUT/FF not recorded yet).
 4. Block design changes (§6), bitstream, driver (`sw/driver/`), memory/CDMA bandwidth test on the board.
-5. Layer scheduler: **written, not yet run on the board.** `software_testing/src/model_tests.cpp` walks
-   the `--hw` plan (CDMA copies, TPU jobs, CPU quantize / im2col / mean; depthwise runs on the TPU,
-   §13) and checks every layer against the golden data. The data reaches DDR over JTAG
-   (`flash_vitis -load_tcl ...`). Full MobileNet V1 bit-exact on the board is the goal of its first run.
+5. Layer scheduler: **done; MobileNet V1 is bit-exact on the board in 138.1 ms.**
+   `software_testing/src/model_tests.cpp` walks the `--hw` plan (CDMA copies, TPU jobs, CPU
+   quantize / im2col / mean; depthwise runs on the TPU, §13) and checks every layer against the
+   golden data, which reaches DDR over JTAG (`flash_vitis -load_tcl ...`). Results at the top of
+   this document.
 
 ## 13. Depthwise on the TPU (proposed v2, for review)
 
-**Status: BUILT in RTL, passing in simulation; not yet on the board.** `window_fetch.vhd`, the
+**Status: BUILT and working on the board** (13-job board test and the full MobileNet V1 run,
+both bit-exact; the 13 depthwise layers take 15.5 ms of TPU time, as estimated). Originally: `window_fetch.vhd`, the
 sequencer's depthwise mode and the v2 registers pass `tpu_core_tb` at BRAM latency 1 and 2, with 6
 depthwise jobs (stride 1 and 2, row padding, output gaps, two band jobs with Y0 ≠ 0, a non-default
 IN_ZP) mixed among the 7 1×1 jobs, and six deliberate bugs are all caught. Depthwise overhead is
