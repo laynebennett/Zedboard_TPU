@@ -45,8 +45,9 @@ jobs give bit-exact outputs on the board, with every byte of O_BUF checked. The 
 - For MobileNet that means large jobs (a layer, or a big slice of one, per start), and loading the
   next job's data while the current job runs.
 
-`tpu_core_tb` and the board test use random operands and parameters. The first real MobileNet layer
-test still needs `export_tflite.py --hw` (§12).
+`tpu_core_tb` and the board test use random operands and parameters. The real model's TPU plan
+(`export_tflite.py --hw`, `model/scripts/export_hw.py`) is done and bit-exact in its NumPy model
+(§12); running it on the board needs the layer scheduler.
 
 ## 1. Goals and fixed choices
 
@@ -319,7 +320,10 @@ Expected accelerator-side latency is about 61–63 ms plus CPU layers, against C
 
 ## 12. Build order after sign-off
 
-1. `export_tflite.py --hw`: FB8 weights + P_BUF table; golden PB8 activations.
+1. `export_tflite.py --hw`: **done** (`model/scripts/export_hw.py`). FB8, im2col and
+   block-diagonal weights, the P_BUF table, 84 jobs and a 289-step plan (CDMA copies, job runs,
+   3 CPU steps). A NumPy model of the board running the plan is bit-exact against TFLite on every
+   layer for all three golden samples. 12.0 M array clocks per inference, about 80 ms at 150 MHz.
 2. `out_transpose`, `param_loader`, `tile_sequencer`, `tpu_regs`. **Done**, tested together
    through `tpu_core_tb` rather than one unit testbench each.
 3. `tpu_core`: **done** with random jobs (`hw/tb/gen/gen_tpu_core_vectors.py`: 7 1×1 jobs including
@@ -523,9 +527,9 @@ only worth considering once this design works.
 
 ### 13.9 Build and verification order
 
-1. **Export:** block-diagonal weights, row-aligned layout and band plans in
-   `export_tflite.py --hw`. Its NumPy model runs every depthwise layer the TPU way (K = 72,
-   zero-weight beats, masked window) and must match TFLite's golden outputs bit for bit.
+1. **Export: done.** `export_tflite.py --hw` writes the block-diagonal weights, the row-aligned
+   layout and the band plans. Its NumPy model runs every depthwise layer the TPU way and matches
+   TFLite's golden outputs bit for bit on all 13 depthwise layers.
 2. **`window_fetch`, sequencer mode, registers, `tpu_core_tb`: done.** Random depthwise jobs
    from the vector generator cover stride 1 and 2, all four image edges, band boundaries and BRAM
    latency 1 and 2, all through `tpu_core_tb` (no separate unit testbench). Still to do: the

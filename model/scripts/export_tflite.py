@@ -18,6 +18,8 @@ Outputs (in --out):
     weights/<name>.json       same table, for Python tools
     golden/<sample>/          input.bin (model input, uint8), NN_<op>.bin (each layer output),
                               index.json (shapes, dtypes, top-5)
+    hw/                       with --hw: the TPU plan (buffer-layout blob, jobs, steps), checked
+                              bit-for-bit against the golden data; see export_hw.py
 """
 import argparse
 import json
@@ -469,6 +471,7 @@ def main():
     ap.add_argument("--image", type=Path, action="append", default=[], help="image(s) for golden data")
     ap.add_argument("--random", type=int, default=1, help="number of seeded random inputs for golden data")
     ap.add_argument("--labels", type=Path, help="imagenet_labels.txt (default: <out>/imagenet_labels.txt)")
+    ap.add_argument("--hw", action="store_true", help="also write the TPU plan (export_hw.py) into <out>/hw")
     args = ap.parse_args()
 
     name = args.name or args.model.stem.replace(".", "_").replace("-", "_")
@@ -498,6 +501,11 @@ def main():
               f"numpy check: {'OK, bit-exact' if bad == 0 else f'{bad} layer(s) differ'}")
     if total_bad:
         sys.exit(1)
+    if args.hw:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from export_hw import export
+        if export(args.out, name):
+            sys.exit(1)
 
 
 if __name__ == "__main__":
