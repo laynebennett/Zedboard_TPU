@@ -1,30 +1,44 @@
-# model/ — networks, weights, quantization
+# model/ — MobileNet V1: model, weights, golden data and the TPU plan
 
-| Folder | Contents |
+| path | contents |
 |---|---|
-| `class_cnn/` | The CNN used in the CprE 487/587 labs (weights + INT8 export), for comparing against labs 2–7. |
-| `mobilenet_v1/` | **Primary model.** Coral's `tf2_mobilenet_v1_1.0_224_ptq.tflite` (INT8, ImageNet 224×224). `weights/` holds exported int8 weights, int32 biases and per-channel requant params. `golden/` holds per-layer reference activations. |
-| `mobilenet_v2/` | Stretch goal: `tf2_mobilenet_v2_1.0_224_ptq.tflite`. |
-| `scripts/` | `inspect_tflite.py` prints tensor types, quantization and per-layer MACs (`pip install tflite numpy`). Python: load model, quantize to INT8, export binary/header weights, dump golden activations, measure accuracy. |
+| `mobilenet_v1/tf2_mobilenet_v1_1.0_224_ptq.tflite` | Coral's INT8 MobileNet V1 (ImageNet, 224×224), the model the TPU runs. `_edgetpu.tflite` is the Coral-compiled version, kept for the comparison; `imagenet_labels.txt` maps class numbers to names |
+| `mobilenet_v1/weights/` | the int8 weights, int32 biases and per-channel requant parameters, exported from the `.tflite` |
+| `mobilenet_v1/golden/` | TFLite's output of every layer for three inputs (`grace_hopper` and two random images): what the board's output is compared with |
+| `mobilenet_v1/hw/` | **the TPU plan** the board runs: TPU blob, layer/job/step tables (`mobilenet_v1_hw.h`) and the JTAG download script (`mobilenet_v1_hw_load.tcl`) |
+| `test_images/grace_hopper.bmp` | the test image (from google-coral/test_data); expected top-1 is 653, "military uniform" |
+| `scripts/export_tflite.py` | exports `weights/` and `golden/` from the `.tflite`, checked bit-exact against TFLite; `--hw` also runs `export_hw.py` |
+| `scripts/export_hw.py` | turns the weights and golden data into the TPU plan in `hw/`, checked bit-exact in NumPy |
+| `scripts/inspect_tflite.py`, `scripts/array_sweep.py` | print the model's layers and MACs; estimate cycles for other array sizes |
 
-Large binaries (`*.pth`, `*.tflite`, `*.bin`, `*.dat`) are git-ignored. Regenerate them with `scripts/`.
+All of these files are committed, so running on the board needs no Python. The steps below are only
+needed to regenerate them.
+
+## Python environment
+Python 3.10+ with the packages in `requirements.txt` (TensorFlow is only needed by
+`export_tflite.py`). From the repository root:
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r model/requirements.txt
+```
+(On Windows: `python -m venv .venv`, then `.venv\Scripts\python -m pip install -r model\requirements.txt`.)
+
+The commands below use `.venv/bin/python`; on Windows, use `.venv\Scripts\python` and backslashes.
 
 ## Getting the Coral models (Apache 2.0, google-coral/test_data)
-```powershell
-$base = "https://github.com/google-coral/test_data/raw/master"
-foreach ($f in "tf2_mobilenet_v1_1.0_224_ptq.tflite","tf2_mobilenet_v1_1.0_224_ptq_edgetpu.tflite","imagenet_labels.txt") { Invoke-WebRequest "$base/$f" -OutFile "model/mobilenet_v1/$f" }
+They're already in `mobilenet_v1/`. To download them again:
+```sh
+base=https://github.com/google-coral/test_data/raw/master
+for f in tf2_mobilenet_v1_1.0_224_ptq.tflite tf2_mobilenet_v1_1.0_224_ptq_edgetpu.tflite imagenet_labels.txt; do
+    curl -L -o model/mobilenet_v1/$f $base/$f
+done
 ```
 See `docs/research/model_selection.md` for why this model was chosen.
 
-## Python environment
-```powershell
-python -m venv .venv
-.venv\Scripts\python -m pip install -r modelequirements.txt
-```
-
 ## Export weights + golden data
-```powershell
-.venv\Scripts\python model\scripts\export_tflite.py model\mobilenet_v1\tf2_mobilenet_v1_1.0_224_ptq.tflite --out model\mobilenet_v1 --name mobilenet_v1 --image model\test_images\grace_hopper.bmp --random 2 --hw
+```sh
+.venv/bin/python model/scripts/export_tflite.py model/mobilenet_v1/tf2_mobilenet_v1_1.0_224_ptq.tflite \
+    --out model/mobilenet_v1 --name mobilenet_v1 --image model/test_images/grace_hopper.bmp --random 2 --hw
 ```
 Writes:
 - `weights/mobilenet_v1.bin`: 4.4 MB blob (16-byte aligned, little-endian). Per conv layer it holds int8 weights, int32 bias, int32 folded bias, int32 multiplier and int32 shift.
@@ -33,14 +47,14 @@ Writes:
 - `golden/<sample>/`: `input.bin` (uint8 224×224×3), `NN_<op>.bin` (each layer's raw output) and `index.json` (shapes, top-5).
 
 The script exits non-zero if its NumPy re-implementation of any conv/depthwise/add layer differs
-from TFLite's reference kernels. It is bit-exact for both MobileNet V1 and V2.
+from TFLite's reference kernels.
 `model/test_images/grace_hopper.bmp` comes from google-coral/test_data. Its expected top-1 is 653, "military uniform".
 
 ## TPU plan (`--hw`)
 `--hw` also runs `model/scripts/export_hw.py`, which can run on its own (it needs no TensorFlow, only
 the files above):
-```powershell
-.venv\Scripts\python model\scripts\export_hw.py model\mobilenet_v1
+```sh
+.venv/bin/python model/scripts/export_hw.py model/mobilenet_v1
 ```
 It writes `hw/`:
 - `mobilenet_v1_hw.bin`: 4.7 MB TPU blob. Per TPU layer, its W_BUF words (FB8 for 1×1 and the

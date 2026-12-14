@@ -471,7 +471,7 @@ static const tpu_plan_step mobilenet_v1_hw_steps[MOBILENET_V1_HW_NUM_STEPS] = {
 };
 
 //board data: export_hw.py also writes <name>_hw_load.tcl, which downloads these files into ddr
-//at DATA_BASE over jtag (flash_vitis -load_tcl ...); offsets are from DATA_BASE
+//at DATA_BASE over jtag (run_on_fpga.sh); offsets are from DATA_BASE
 //golden sample: grace_hopper
 #ifndef MOBILENET_V1_HW_DATA_BASE
 #define MOBILENET_V1_HW_DATA_BASE 0x10000000u

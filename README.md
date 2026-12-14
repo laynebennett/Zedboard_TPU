@@ -2,18 +2,105 @@
 
 CprE 487/587 Group 3 final project (Layne Bennett & Sumedh Singh).
 
-- **Plan:** [PROJECT_PLAN.md](PROJECT_PLAN.md)
-- **Proposal:** [docs/proposal/](docs/proposal/)
-- **References and published comparison numbers:** [docs/references.md](docs/references.md)
+An 8×8 INT8 systolic-array accelerator (a small TPU) for the ZedBoard's Zynq-7020, written in VHDL.
+It runs all of **MobileNet V1** (Coral's `tf2_mobilenet_v1_1.0_224_ptq.tflite`), including the
+depthwise layers, **bit-exact against TFLite on every layer**, in about 138 ms per image.
 
-| Area | What lives there |
+## Run it on a lab ZedBoard
+
+You need a CprE 487/587 lab machine (Linux, Vitis 2020.1 under `/remote/Xilinx/2020.1`) and a
+ZedBoard. Nothing has to be built in Vivado: the finished hardware is in the repo as
+[`hw/vivado/tpu_accelerator.xsa`](hw/vivado/tpu_accelerator.xsa).
+
+**1. Set up the board.**
+- Boot-mode jumpers (JP7–JP11, "MIO 2–6") all on **GND**: that selects JTAG boot.
+- Micro-USB cable from the PC to the **PROG** port (J17, next to the power switch). The other
+  micro-USB port (UART, J14) isn't needed.
+- Power cable in, power switch (SW8) **on**. The green POWER LED lights up.
+
+**2. Clone and run.**
+```sh
+git clone <this repository>
+cd <repository folder>
+./run_on_fpga.sh
+```
+
+That one script:
+1. creates a Vitis workspace from `tpu_accelerator.xsa` (a few minutes, first run only)
+2. builds the program in `sw/app/`
+3. programs the FPGA and downloads the MobileNet V1 weights, test image and expected outputs into
+   the board's DDR over JTAG (about 10 MB, a minute or so)
+4. runs the program and prints its output until it reports a result
+
+**3. Read the result.** The output has two parts:
+- **TPU tests:** 13 test jobs (1×1 and depthwise convolutions) run on the TPU, every output byte
+  compared with the simulation's expected values, plus register, error and reset checks. Ends with
+  `ALL TPU TESTS PASSED`.
+- **MobileNet V1:** the whole network on the Grace Hopper test image, one line per layer with its
+  TPU jobs, TPU clocks, time and `ok` when it matches TFLite. Then the top-5 classes (top-1 should
+  be **653, military uniform**) and the total time.
+
+The last line is `RESULT: PASS` (or `RESULT: FAIL`), and the script exits with 0 when everything
+passed. The full output is saved in `sw/workspace/last_run.log`.
+
+### Options
+| command | does |
 |---|---|
-| [hw/](hw/README.md) | VHDL accelerator, testbenches, constraints, Vivado scripts |
-| [sw/](sw/README.md) | ARM-side driver, INT8 software reference, apps, benchmark harness |
-| [model/](model/README.md) | Class CNN and MobileNetV2: quantization, weight export, golden data |
-| [bench/](bench/README.md) | Benchmark logs, Vivado reports, plots |
-| `report/`, `slides/` | Final deliverables |
-| `third_party/` | Git-ignored external repos (MobileNet-V2-inference-HLS) |
-| `cpre-487-587-lab7-main/` | Original lab 7 template, kept unchanged |
+| `./run_on_fpga.sh --no-model` | TPU tests only: no 10 MB download, much faster |
+| `./run_on_fpga.sh --fresh` | delete and recreate the Vitis workspace (after a Vitis error, or to start clean) |
+| `./run_on_fpga.sh --xsa other.xsa` | use different hardware (the workspace is recreated automatically when the XSA changes) |
+| `./run_on_fpga.sh --build-only` | create and build only, no board needed |
+| `./run_on_fpga.sh --pc` | build and run the same tests on the PC with a software model of the TPU (no board, no Vitis) |
+| `./run_on_fpga.sh --help` | all options |
 
-Reproduction steps will be added here as each phase is completed.
+If Vitis 2020.1 is installed somewhere else, point the script at it:
+`XILINX_VITIS=/path/to/Vitis/2020.1 ./run_on_fpga.sh`.
+
+### If it doesn't work
+| symptom | fix |
+|---|---|
+| `xsct not found` | not a lab machine, or Vitis is elsewhere: set `XILINX_VITIS` (see above) |
+| `No ZedBoard found over JTAG` / `no targets found` | power, the PROG cable (J17, not J14), or try another cable/USB port. Close Vivado's Hardware Manager and the Vitis GUI if either is connected to the board |
+| program starts, but no output | boot jumpers not all on GND |
+| errors while creating the workspace | `./run_on_fpga.sh --fresh` |
+| `model data is not in ddr` | the download step was skipped or failed; run again without `--no-model` |
+| `no RESULT line after 600 s` | the board hung; power-cycle it and run again |
+| a layer shows `FAIL` | the line names the first wrong pixel and channel; `sw/workspace/last_run.log` has the whole run |
+
+The lines `flatpak: ... libxml2.so.2: no version information available` that the lab machines
+print are harmless; the script hides them.
+
+## What's in the repository
+
+| folder | contents |
+|---|---|
+| [`run_on_fpga.sh`](run_on_fpga.sh) | the one script above |
+| [`hw/`](hw/README.md) | the accelerator in VHDL (`rtl/`), its testbenches (`tb/`) and the finished hardware (`vivado/tpu_accelerator.xsa`) |
+| [`sw/`](sw/README.md) | the program that runs on the ZedBoard's ARM core: driver (`driver/`), tests and MobileNet runner (`app/`), Vitis scripts (`vitis/`), PC build (`Makefile`) |
+| [`model/`](model/README.md) | MobileNet V1: the TFLite model, the exported weights, TFLite's per-layer outputs (golden data) and the TPU plan (`mobilenet_v1/hw/`), plus the Python scripts that make them |
+| [`docs/`](docs/README.md) | design documents; [`docs/architecture/tpu_architecture.md`](docs/architecture/tpu_architecture.md) is the main one (register map, data layouts, measured results) |
+| [`animations/`](animations/README.md) | Manim videos of how the systolic array computes a 1×1 and a depthwise layer |
+| [`PROJECT_PLAN.md`](PROJECT_PLAN.md) | the project plan and progress |
+
+## How it works, briefly
+- **Hardware** (`hw/rtl/`): an 8×8 output-stationary systolic array of INT8 MACs, eight
+  requantization lanes (bit-exact TFLite int32 → int8), a tile sequencer that walks a whole layer
+  slice per start, and a depthwise window fetcher. It sits in a Zynq block design with four on-chip
+  buffers (activations, weights, outputs, parameters), an AXI CDMA that copies between DDR and the
+  buffers, and an AXI-Lite register interface, all at 150 MHz.
+- **Software** (`sw/app/`): the ARM walks a precomputed plan of 289 steps: CDMA copies, 84 TPU jobs,
+  and three small CPU steps (input quantization, the first layer's im2col, the average pool).
+- **Model** (`model/`): `model/scripts/export_hw.py` turns the TFLite model into that plan and checks
+  it bit-exact against TFLite in NumPy before anything runs on the board.
+
+Measured on the board: 138.1 ms per image, of which the TPU is busy for 80.2 ms (58%); details in
+[`docs/architecture/tpu_architecture.md`](docs/architecture/tpu_architecture.md).
+
+## Rebuilding things (not needed to run it)
+- **Simulation:** `hw/scripts/sim_ghdl.ps1` runs every testbench in GHDL (Windows PowerShell; see
+  [`hw/README.md`](hw/README.md)).
+- **Model data:** `model/scripts/export_tflite.py --hw` regenerates the weights, golden data and TPU
+  plan (needs Python with TensorFlow; see [`model/README.md`](model/README.md)).
+- **Hardware:** the block design is described in `docs/architecture/tpu_architecture.md` §6, and
+  `hw/rtl/top/tpu_core.vhd` is added to it as a module reference. Export the hardware with the
+  bitstream included, then run `./run_on_fpga.sh --xsa <new xsa>`.

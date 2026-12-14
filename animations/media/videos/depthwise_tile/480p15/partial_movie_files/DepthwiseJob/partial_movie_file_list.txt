@@ -1,3 +1,0 @@
-# This file records the segment order used by Manim.
-file 'file:C:/Users/huckl/OneDrive/Desktop/CPRE487/animations/media/videos/depthwise_tile/480p15/partial_movie_files/DepthwiseJob/uncached_00030.mp4'
-file 'file:C:/Users/huckl/OneDrive/Desktop/CPRE487/animations/media/videos/depthwise_tile/480p15/partial_movie_files/DepthwiseJob/uncached_00031.mp4'

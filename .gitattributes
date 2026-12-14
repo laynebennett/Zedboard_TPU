@@ -1,0 +1,9 @@
+* text=auto
+*.sh text eol=lf
+*.tcl text eol=lf
+Makefile text eol=lf
+*.bin binary
+*.xsa binary
+*.tflite binary
+*.mp4 binary
+*.bmp binary

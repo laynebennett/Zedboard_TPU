@@ -23,7 +23,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "hw" / "tb" / "vectors" / "requant_vectors.txt"
 SEED = 487
-REAL_SAMPLES = {"mobilenet_v1": 120, "mobilenet_v2": 40}  # per layer
+REAL_SAMPLES = {"mobilenet_v1": 120}  # per layer
 SYNTH_COUNT = 2500
 
 INT32_MIN, INT32_MAX = -(1 << 31), (1 << 31) - 1

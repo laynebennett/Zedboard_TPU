@@ -1,13 +1,9 @@
-# third-party clones (unlicensed / external)
-third_party/*/
-
 # Vivado / Vitis outputs
 *.jou
 *.log
 *.str
 .Xil/
 hw/vivado/*/
-!hw/vivado/*.tcl
 *.cache/
 *.runs/
 *.sim/
@@ -16,18 +12,18 @@ hw/vivado/*/
 *.gen/
 *.xpr
 *.bit
-vitis_ws/
 
-# Python / build
+# Vitis workspace made by run_on_fpga.sh, and the PC build
+sw/workspace/
+sw/build/
+
+# Python
 __pycache__/
 .venv/
-build/
-*.o
-*.elf
 
-# local tools (GHDL simulator)
+# simulation output (hw/scripts/sim_ghdl.ps1) and local tools (GHDL)
+build/
 tools/
 
-# software_testing (lab Vitis harness) build outputs
-software_testing/workspace*/
-software_testing/build/
+# Manim renders (finished videos are copied to animations/videos/)
+animations/media/

@@ -48,37 +48,37 @@ Source: `docs/proposal/Group 3 Project Proposal-1.pdf`
 ```
 CPRE487/
 ├── PROJECT_PLAN.md          ← this file
-├── README.md
+├── README.md                how to run it on a lab ZedBoard
+├── run_on_fpga.sh           create the Vitis workspace, build, program the board, run (one command)
 ├── docs/
 │   ├── proposal/            project proposal PDF
-│   ├── architecture/        architecture spec + diagrams (lab 7 diagram as starting point)
-│   ├── research/            TPU / systolic / depthwise research notes
-│   └── references.md        Coral numbers, repo notes, board specs
+│   ├── architecture/        tpu_architecture.md (the main spec) + design notes and diagrams
+│   ├── research/            model selection
+│   └── references.md        Coral numbers, published CPU numbers, board specs
 ├── hw/
-│   ├── rtl/{common,mac,array,control,buffers,postproc,top}/
-│   ├── tb/{unit,integration,gen}/
-│   ├── constraints/         zedboard.xdc
-│   ├── vivado/              block-design TCL (lab7_base_bd.tcl)
-│   └── scripts/             build / report automation
+│   ├── rtl/{mac,array,control,postproc,top}/   the TPU (tpu_core.vhd is the top)
+│   ├── tb/{unit,integration,common,gen,vectors}/
+│   ├── scripts/             sim_ghdl.ps1 (GHDL testbench runner)
+│   └── vivado/              tpu_accelerator.xsa (finished hardware with bitstream)
 ├── sw/
-│   ├── common/              types, INT8 tensor + quant helpers
-│   ├── driver/              register map, CDMA, start/poll
-│   ├── reference/           golden software INT8 inference (also the CPU baseline)
-│   ├── app/                 ZedBoard apps + benchmark harness
-│   └── tests/               layer-level HW vs SW checks
+│   ├── driver/              tpu.h/tpu.c: register map, CDMA, start/poll
+│   ├── app/                 TPU tests, MobileNet V1 runner, software model of a job
+│   ├── vitis/               xsct scripts: create the workspace, program the board
+│   └── Makefile             PC build (no board)
 ├── model/
-│   ├── class_cnn/           lab CNN weights / INT8 export
-│   ├── mobilenet_v1/{weights,golden}/   (mobilenet_v2/ for the stretch goal)
-│   └── scripts/             quantize, export, golden dumps, accuracy
-├── bench/{scripts,results/{raw,plots}}/
-├── report/  slides/
-├── third_party/             git-ignored clones (MobileNet-V2-inference-HLS)
-└── cpre-487-587-lab7-main/  original lab 7 template (unchanged, for reference)
+│   ├── mobilenet_v1/{weights,golden,hw}/   exported weights, TFLite golden outputs, TPU plan
+│   ├── test_images/
+│   └── scripts/             export_tflite.py, export_hw.py, inspection tools
+└── animations/              Manim scenes and the rendered videos
 ```
 
 ### What was reused from lab 7
-| Lab 7 file | New location | State |
-|---|---|---|
+The project started from the lab 7 template: its Zynq PS + AXI CDMA + BRAM block design, its
+`MLP.h` CDMA helpers (the basis of `sw/driver/tpu.c`), its AXI-Lite register pattern and its
+`bram_rtl` interface attributes. The lab 7 files themselves were removed in the layout cleanup once
+the TPU replaced them; they are in the git history.
+
+---|---|---|
 | `axis_utils`, `bram_connect/mux/read_delay/slice_fetcher/switch` | `hw/rtl/common/` | Complete, reusable as-is |
 | `conv_config.vhd` (AXI-Lite register file) | `hw/rtl/control/` | Complete. Extend its register map for the TPU. |
 | `mac_stream_provider.vhd` | `hw/rtl/control/` | Complete. Reference for operand streaming. |
@@ -102,7 +102,7 @@ map and the golden test vectors.
 - [x] Download `tf2_mobilenet_v1_1.0_224_ptq.tflite` (+ `_edgetpu`, V2 equivalents, `imagenet_labels.txt`) from google-coral/test_data into `model/mobilenet_v1/` (see `model/README.md`). 
 - [ ] Vendor the TFLite `reference/integer_ops` headers + `common.h` into `sw/reference/tflite/` with the Apache 2.0 license.
 - [x] Confirm the Vivado/Vitis version on the lab machines: **Vivado 2020.1 / Vitis 2020.1**, the same version that generated `lab7_base_bd.tcl`.
-- [ ] Regenerate the lab 7 block design from `hw/vivado/lab7_base_bd.tcl` to check that the toolchain works.
+- [x] Regenerate the lab 7 block design to check that the toolchain works (superseded: the TPU block design was built in 2020.1).
 - [ ] Make the first commit on a feature branch and agree on branch and code-review conventions.
 - **Done when:** the lab 7 accelerator rebuilds from this repo and runs on the board.
 
@@ -144,8 +144,8 @@ map and the golden test vectors.
 ### Phase 5 — ZedBoard integration (Week 4)
 - [x] Block design: PS7 + Clocking Wizard (150 MHz) + 64-bit CDMA on HP0 + SmartConnect + 4 BRAM controllers/buffers + `tpu_core` module reference. Bitstream: **WNS +0.096 ns**, no critical warnings, 160 DSPs, ~100 BRAM36. XSA exported. Block design TCL to save as `hw/vivado/tpu_bd.tcl`.
 - [x] `sw/driver/`: register map header, DMA helpers (from `lab7_mlp_driver.h`), cache flush/invalidate, start and poll (`tpu.h`/`tpu.c`).
-- [x] Board test through the lab Vitis harness (`software_testing/`): all 7 `tpu_core_tb` jobs bit-exact on the ZedBoard, overhead exactly 38 cycles as in simulation, 41–184× faster than the plain C++ model on the ARM. Per-job CPU cost about 4 µs and 2–3 µs per CDMA copy, so jobs must be large and loads overlapped (numbers in `tpu_architecture.md`).
-- [x] Layer scheduler (`software_testing/src/model_tests.cpp`, walking the `export_hw.py` plan): **MobileNet V1 bit-exact on the ZedBoard on every layer, top-1 653, 138.1 ms end to end** (80.2 ms TPU, 26.5 ms CPU steps, 31.4 ms copies and cache maintenance): the TPU is busy for only 58% of the time. Depthwise runs on the TPU (v2 register map). Breakdown in `tpu_architecture.md`.
+- [x] Board test through the lab Vitis harness (now `sw/app/tpu_tests.cpp`, run by `run_on_fpga.sh`): all 7 `tpu_core_tb` jobs bit-exact on the ZedBoard, overhead exactly 38 cycles as in simulation, 41–184× faster than the plain C++ model on the ARM. Per-job CPU cost about 4 µs and 2–3 µs per CDMA copy, so jobs must be large and loads overlapped (numbers in `tpu_architecture.md`).
+- [x] Layer scheduler (`sw/app/model_tests.cpp`, walking the `export_hw.py` plan): **MobileNet V1 bit-exact on the ZedBoard on every layer, top-1 653, 138.1 ms end to end** (80.2 ms TPU, 26.5 ms CPU steps, 31.4 ms copies and cache maintenance): the TPU is busy for only 58% of the time. Depthwise runs on the TPU (v2 register map). Breakdown in `tpu_architecture.md`.
 - [ ] Bring-up order: memory test → single layer vs golden → full class CNN → full MobileNet V1 (→ V2 stretch).
 - [ ] Timing harness: ARM global timer, separating compute, DMA, and CPU-fallback time per layer.
 - **Done when:** MobileNet V1 and the class CNN both produce bit-exact outputs on the board using the accelerator.

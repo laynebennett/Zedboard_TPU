@@ -1,4 +1,4 @@
-"""Turn hw/tb/vectors/tpu_core_vectors.txt into sw/tests/tpu_core_jobs.h for software_testing/src/tpu_tests.cpp.
+"""Turn hw/tb/vectors/tpu_core_vectors.txt into sw/app/tpu_core_jobs.h for sw/app/tpu_tests.cpp.
 
 The board runs exactly the jobs tpu_core_tb checks in simulation. Each job's A, W, P and expected O
 data are contiguous arrays (word n of each array belongs at buffer word base + n), 64-byte aligned
@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gen_tpu_core_vectors import JOBS, OUT as VEC_FILE  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
-OUT = ROOT / "sw" / "tests" / "tpu_core_jobs.h"
+OUT = ROOT / "sw" / "app" / "tpu_core_jobs.h"
 
 
 def read_jobs():

@@ -18,7 +18,7 @@ This document covers the full accelerator around the parts already built and che
 **Block design built** (§6): bitstream generated in Vivado 2020.1 with WNS **+0.096 ns** at 150 MHz,
 no critical warnings, 160 DSPs and about 100 BRAM36 as estimated in §10. Addresses as in §8.
 
-**Works on the ZedBoard** (`software_testing/`, driver `sw/driver/tpu.c`): all 7 `tpu_core_tb`
+**Works on the ZedBoard** (`sw/app/`, driver `sw/driver/tpu.c`, run by `run_on_fpga.sh`): all 7 `tpu_core_tb`
 jobs give bit-exact outputs on the board, with every byte of O_BUF checked. The rejected start
 (K = 4) and the soft reset mid-job also behave as in simulation. Measured on the board:
 
@@ -33,7 +33,7 @@ jobs give bit-exact outputs on the board, with every byte of O_BUF checked. The 
 | large K | 2·300·3 | 1838 (1800 + 38) | 12.25 µs | 676.5 µs | 55× | 31 µs | 16.2 µs |
 
 - The overhead is exactly 38 cycles on every job, as in simulation.
-- The "ARM model" is the plain C++ model in `software_testing/src/tpu_ref.cpp` (-O3), not an
+- The "ARM model" is the plain C++ model in `sw/app/tpu_ref.cpp` (-O3), not an
   optimized CPU baseline, so the speedups are upper bounds.
 - **Fixed costs dominate at these sizes:**
   - Each job costs the CPU about 4 µs beyond the TPU's own time: 10 AXI-Lite register writes plus
@@ -49,7 +49,7 @@ With the v2 bitstream (depthwise, §13) the board test runs 13 jobs, including 6
 all bit-exact; the depthwise overhead is exactly 45 cycles, as in simulation.
 
 **MobileNet V1 runs on the ZedBoard, bit-exact against TFLite on every layer.** The layer
-scheduler (`software_testing/src/model_tests.cpp`) walks the `--hw` plan: 289 steps, 84 TPU jobs,
+scheduler (`sw/app/model_tests.cpp`) walks the `--hw` plan: 289 steps, 84 TPU jobs,
 CDMA copies through the buffers and 3 CPU steps. All 28 TPU layers (including the 13 depthwise
 layers) and the CPU steps match the golden output for the Grace Hopper image; top-1 is 653
 (military uniform). Measured on the board:
@@ -235,7 +235,7 @@ mode, true dual port, with `tpu_core` on port B. Everything runs on the 150 MHz 
 Timing margin is small (+0.096 ns). If later changes break it, the first fixes are register
 slices in the SmartConnect, or dropping to FCLK1 at about 142.9 MHz.
 
-Starting point: the lab 7 block design (`hw/vivado/lab7_base_bd.tcl`), with these changes:
+Starting point: the lab 7 block design (`lab7_base_bd.tcl`, removed in the layout cleanup; in the git history), with these changes:
 
 | item | lab 7 | v1 |
 |---|---|---|
@@ -366,9 +366,9 @@ Expected accelerator-side latency is about 61–63 ms plus CPU layers, against C
    build of `tpu_core` is **done**: WNS positive at 150 MHz, 160 DSPs (LUT/FF not recorded yet).
 4. Block design changes (§6), bitstream, driver (`sw/driver/`), memory/CDMA bandwidth test on the board.
 5. Layer scheduler: **done; MobileNet V1 is bit-exact on the board in 138.1 ms.**
-   `software_testing/src/model_tests.cpp` walks the `--hw` plan (CDMA copies, TPU jobs, CPU
+   `sw/app/model_tests.cpp` walks the `--hw` plan (CDMA copies, TPU jobs, CPU
    quantize / im2col / mean; depthwise runs on the TPU, §13) and checks every layer against the
-   golden data, which reaches DDR over JTAG (`flash_vitis -load_tcl ...`). Results at the top of
+   golden data, which reaches DDR over JTAG (`run_on_fpga.sh`). Results at the top of
    this document.
 
 ## 13. Depthwise on the TPU (proposed v2, for review)
@@ -572,7 +572,7 @@ only worth considering once this design works.
    from the vector generator cover stride 1 and 2, all four image edges, band boundaries and BRAM
    latency 1 and 2, all through `tpu_core_tb` (no separate unit testbench). Still to do: the
    out-of-context build, which must still meet 150 MHz.
-3. **Board:** the `software_testing` harness test, which now includes the depthwise jobs, then
+3. **Board:** the board test (`sw/app/tpu_tests.cpp`), which now includes the depthwise jobs, then
    one real depthwise layer against its golden output.
 
 Effort: about one week, mostly `window_fetch`, the sequencer mode and the tests.
