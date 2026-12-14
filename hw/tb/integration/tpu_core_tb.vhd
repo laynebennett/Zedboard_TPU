@@ -3,6 +3,7 @@
 --p_buf through port a, fills the job's o_buf range with a sentinel, programs the registers over
 --axi-lite, starts the job, polls status.done and compares every o_buf word with the expected
 --pb8 output from hw/tb/vectors/tpu_core_vectors.txt (gen/gen_tpu_core_vectors.py)
+--the jobs mix 1x1 jobs and depthwise 3x3 jobs (mode register, section 13)
 --also checks version/config, tiles and cycles, the error bit for a bad start, and a soft reset
 --in the middle of a job followed by a clean rerun
 --prints "tpu_core_tb passed (... words checked)"
@@ -31,7 +32,7 @@ architecture sim of tpu_core_tb is
 
     signal awvalid : std_logic := '0';
     signal awready : std_logic;
-    signal awaddr : std_logic_vector(5 downto 0) := (others => '0');
+    signal awaddr : std_logic_vector(6 downto 0) := (others => '0');
     signal wvalid : std_logic := '0';
     signal wready : std_logic;
     signal wdata : std_logic_vector(31 downto 0) := (others => '0');
@@ -39,7 +40,7 @@ architecture sim of tpu_core_tb is
     signal bresp : std_logic_vector(1 downto 0);
     signal arvalid : std_logic := '0';
     signal arready : std_logic;
-    signal araddr : std_logic_vector(5 downto 0) := (others => '0');
+    signal araddr : std_logic_vector(6 downto 0) := (others => '0');
     signal rvalid : std_logic;
     signal rdata : std_logic_vector(31 downto 0);
     signal rresp : std_logic_vector(1 downto 0);
@@ -121,6 +122,7 @@ begin
         variable ln : line;
         variable njobs, n, addr, v : integer;
         variable g, k, f, a_base, w_base, o_base, o_stride, p_base, zp, amin, amax : integer;
+        variable mode, in_w, in_h, stride, pad, in_zp, in_wg, out_wg, y0, out_y0, chans : integer;
         variable bias, mult, rsh : integer;
         variable word : std_logic_vector(63 downto 0);
         variable rd : std_logic_vector(31 downto 0);
@@ -141,7 +143,7 @@ begin
 
         procedure axi_write(a : integer; d : std_logic_vector(31 downto 0)) is
         begin
-            awaddr <= std_logic_vector(to_unsigned(a, 6));
+            awaddr <= std_logic_vector(to_unsigned(a, 7));
             wdata <= d;
             awvalid <= '1';
             wvalid <= '1';
@@ -164,7 +166,7 @@ begin
 
         procedure axi_read(a : integer; d : out std_logic_vector(31 downto 0)) is
         begin
-            araddr <= std_logic_vector(to_unsigned(a, 6));
+            araddr <= std_logic_vector(to_unsigned(a, 7));
             arvalid <= '1';
             loop
                 tick;
@@ -221,6 +223,15 @@ begin
             axi_write(16#2c#, p_base);
             axi_write(16#30#, x"00" & std_logic_vector(to_signed(amax, 8)) & std_logic_vector(to_signed(amin, 8))
                               & std_logic_vector(to_signed(zp, 8)));
+            axi_write(16#3c#, mode);
+            if mode = 1 then
+                axi_write(16#40#, in_w);
+                axi_write(16#44#, in_h);
+                axi_write(16#48#, stride);
+                axi_write(16#4c#, in_zp);
+                axi_write(16#50#, y0);
+                axi_write(16#54#, out_y0);
+            end if;
         end procedure;
 
         procedure wait_done(job : integer) is
@@ -267,7 +278,7 @@ begin
         tick;
 
         axi_read(16#08#, rd);
-        check(rd = x"00010000", "version is " & to_hstring(rd));
+        check(rd = x"00020000", "version is " & to_hstring(rd));
         axi_read(16#0c#, rd);
         check(rd = x"00000808", "config is " & to_hstring(rd));
 
@@ -277,8 +288,13 @@ begin
 
         for job in 0 to njobs-1 loop
             readline(vf, ln);
-            read(ln, g); read(ln, k); read(ln, f); read(ln, a_base); read(ln, w_base);
+            read(ln, mode); read(ln, g); read(ln, k); read(ln, f); read(ln, a_base); read(ln, w_base);
             read(ln, o_base); read(ln, o_stride); read(ln, p_base); read(ln, zp); read(ln, amin); read(ln, amax);
+            if mode = 1 then
+                readline(vf, ln);
+                read(ln, in_w); read(ln, in_h); read(ln, stride); read(ln, pad); read(ln, in_zp);
+                read(ln, in_wg); read(ln, out_wg); read(ln, y0); read(ln, out_y0); read(ln, chans);
+            end if;
 
             readline(vf, ln);
             read(ln, n);
@@ -334,7 +350,8 @@ begin
             check(to_integer(unsigned(rd)) = g*f, "job " & integer'image(job) & ": tiles = "
                   & integer'image(to_integer(unsigned(rd))) & ", expected " & integer'image(g*f));
             axi_read(16#34#, rd);
-            report "job " & integer'image(job) & ": " & integer'image(g*f) & " tiles of k = " & integer'image(k)
+            report "job " & integer'image(job) & " (mode " & integer'image(mode) & "): " & integer'image(g*f)
+                & " tiles of k = " & integer'image(k)
                 & " in " & integer'image(to_integer(unsigned(rd))) & " clocks (" & integer'image(g*f*k)
                 & " clocks of beats)";
             check(to_integer(unsigned(rd)) >= g*f*k and to_integer(unsigned(rd)) < g*f*k+60,
@@ -348,7 +365,8 @@ begin
         end loop;
         file_close(vf);
 
-        --bad start: k < 8 must not start a job and must set the error bit
+        --bad start: k < 8 in 1x1 mode must not start a job and must set the error bit
+        axi_write(16#3c#, 0);
         axi_write(16#14#, 4);
         axi_write(16#00#, 1);
         for i in 1 to 3 loop--the error bit is set 2 clocks after the start pulse
@@ -361,6 +379,7 @@ begin
         check(rd(2) = '0', "error did not clear");
 
         --soft reset in the middle of the last job, then rerun it
+        axi_write(16#3c#, mode);
         axi_write(16#14#, k);
         fill_sentinel;
         axi_write(16#00#, 1);

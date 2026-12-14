@@ -144,12 +144,14 @@ void run_job(uint32_t n) {
     const tpu_test_job& t = tpu_test_jobs[n];
     const tpu_job& j = t.job;
     const uint32_t want_tiles = j.num_g*j.num_f;
-    const uint32_t ideal = want_tiles*j.num_k;
+    const uint32_t k = j.mode == TPU_MODE_DEPTHWISE ? 72u : j.num_k;
+    const uint32_t ideal = want_tiles*k;
     std::vector<int8_t> o;
     XTime t0;
 
-    std::printf("job %lu: %s (g %lu, k %lu, f %lu)\n", (unsigned long)n, t.name,
-        (unsigned long)j.num_g, (unsigned long)j.num_k, (unsigned long)j.num_f);
+    std::printf("job %lu: %s (%s, g %lu, k %lu, f %lu)\n", (unsigned long)n, t.name,
+        j.mode == TPU_MODE_DEPTHWISE ? "depthwise" : "1x1", (unsigned long)j.num_g, (unsigned long)k,
+        (unsigned long)j.num_f);
     fill_obuf();
     double load_us = load_job(t);
 
@@ -183,7 +185,7 @@ void run_job(uint32_t n) {
     if (tiles != want_tiles) {
         fail("tiles register wrong");
     }
-    if (cycles < ideal || cycles > ideal+64u) {//simulation gives ideal + 38 at bram latency 1
+    if (cycles < ideal || cycles > ideal+64u) {//simulation: ideal + 38 (1x1) or + 45 (depthwise) at bram latency 1
         fail("cycles out of range");
     }
     check_obuf(t);
@@ -234,7 +236,7 @@ void hw_tests() {
     uint32_t config = tpu_read(TPU_CONFIG);
     std::printf("version 0x%08lx, config 0x%08lx (array %lu x %lu)\n", (unsigned long)version,
         (unsigned long)config, (unsigned long)(config & 0xffu), (unsigned long)((config >> 8) & 0xffu));
-    if (version != 0x00010000u) {
+    if (version != TPU_VERSION_V2) {
         fail("unexpected version (wrong bitstream or address map?)");
         return;//the rest would only hang or fail
     }

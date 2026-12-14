@@ -22,7 +22,9 @@ def read_jobs():
     nxt = lambda: int(next(tok))
     jobs = []
     for _ in range(nxt()):
+        mode = nxt()
         hdr = [nxt() for _ in range(11)]
+        dw = [nxt() for _ in range(10)] if mode == 1 else None
 
         def words(n, width):
             rows = []
@@ -37,7 +39,7 @@ def read_jobs():
         o = words(nxt(), 8)
         for rows in (a, w, p, o):
             assert all(rows[i][0] == rows[0][0] + i for i in range(len(rows))), "rows must be contiguous"
-        jobs.append((hdr, a, w, p, o))
+        jobs.append((mode, hdr, dw, a, w, p, o))
     return jobs
 
 
@@ -85,13 +87,18 @@ def main():
         "",
     ]
     table = []
-    for n, ((g, k, f, ab, wb, ob, os_, pb, zp, lo, hi), a, w, p, o) in enumerate(jobs):
+    for n, (mode, (g, k, f, ab, wb, ob, os_, pb, zp, lo, hi), dw, a, w, p, o) in enumerate(jobs):
+        if dw:
+            in_w, in_h, s, _pad, in_zp, _in_wg, _out_wg, y0, out_y0, _c = dw
+            extra = f", TPU_MODE_DEPTHWISE, {in_w}u, {in_h}u, {s}u, {in_zp}, {y0}u, {out_y0}u"
+        else:
+            extra = ", TPU_MODE_1X1, 0u, 0u, 0u, 0, 0u, 0u"
         out.append(c_bytes(f"job{n}_a", a))
         out.append(c_bytes(f"job{n}_w", w))
         out.append(c_params(f"job{n}_p", p))
         out.append(c_bytes(f"job{n}_o", o))
         name = JOBS[n][0].replace('"', "'")
-        table.append(f'    {{"{name}", {{{g}u, {k}u, {f}u, {ab}u, {wb}u, {ob}u, {os_}u, {pb}u, {zp}, {lo}, {hi}}},\n'
+        table.append(f'    {{"{name}", {{{g}u, {k}u, {f}u, {ab}u, {wb}u, {ob}u, {os_}u, {pb}u, {zp}, {lo}, {hi}{extra}}},\n'
                      f"     job{n}_a, {len(a)}u, job{n}_w, {len(w)}u, job{n}_p, {len(p)}u, job{n}_o, {len(o)}u}}")
     out.append(f"#define TPU_TEST_NUM_JOBS {len(jobs)}u")
     out.append("")

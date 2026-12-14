@@ -56,16 +56,29 @@ extern "C" {
 #define TPU_QPARAM 0x30u
 #define TPU_CYCLES 0x34u
 #define TPU_TILES 0x38u
+#define TPU_MODE 0x3cu//register map v2 (version 0x00020000): depthwise jobs, section 13
+#define TPU_IN_W 0x40u
+#define TPU_IN_H 0x44u
+#define TPU_STRIDE 0x48u
+#define TPU_IN_ZP 0x4cu
+#define TPU_Y0 0x50u
+#define TPU_OUT_Y0 0x54u
 
 #define TPU_CTRL_START (1u << 0)
 #define TPU_CTRL_SOFT_RESET (1u << 1)
 #define TPU_STATUS_BUSY (1u << 0)
 #define TPU_STATUS_DONE (1u << 1)
 #define TPU_STATUS_ERROR (1u << 2)
+#define TPU_MODE_1X1 0u
+#define TPU_MODE_DEPTHWISE 1u
+#define TPU_VERSION_V2 0x00020000u
 
 #define TPU_CLOCK_HZ 150000000u
 
 //one job: a g x f grid of tiles, k beats each (section 4)
+//depthwise 3x3 (mode = TPU_MODE_DEPTHWISE, section 13): num_k is ignored (always 72), num_f = channels/8,
+//num_g = output rows of the job * output groups per row; a_buf holds input rows y0 .. in row-aligned pb8
+//(word ((y-y0)*ceil(in_w/8) + x/8)*channels + c), w_buf the block-diagonal kernels
 typedef struct {
     uint32_t num_g;//pixel groups (>= 1)
     uint32_t num_k;//beats per tile (8..4095)
@@ -78,6 +91,13 @@ typedef struct {
     int8_t out_zp;
     int8_t act_min;
     int8_t act_max;
+    uint32_t mode;//TPU_MODE_1X1 or TPU_MODE_DEPTHWISE; the fields below are for depthwise only
+    uint32_t in_w;//input width and height in pixels
+    uint32_t in_h;
+    uint32_t stride;//1 (padding 1 on every side) or 2 (padding bottom and right)
+    int8_t in_zp;//value of a pixel outside the image
+    uint32_t y0;//image row held at a_base
+    uint32_t out_y0;//first output row of the job
 } tpu_job;
 
 //one p_buf entry, laid out exactly as the 128-bit buffer word (little endian)

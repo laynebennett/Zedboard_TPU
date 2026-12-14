@@ -9,6 +9,9 @@
 //a: num_g*num_k words of 8 bytes, word g*k+kk byte i = pixel i of pixel group g, beat kk
 //w: num_f*num_k words of 8 bytes, word f*k+kk byte j = filter j of filter group f, beat kk
 //p: num_f*8 entries, entry f*8+j = output channel f*8+j
+//depthwise jobs (job.mode = TPU_MODE_DEPTHWISE): a holds input rows y0 .. in row-aligned pb8, word
+//((y-y0)*ceil(in_w/8) + x/8)*channels + c, byte x%8; w the block-diagonal words, word f*72 + 9c + 3dy + dx,
+//byte c; pixels outside the image read as in_zp
 //o: num_g*o_stride words of 8 bytes; writes only the num_f*8 output words of each pixel group
 //and leaves the stride gap untouched, like the hardware
 void tpu_ref_job(const tpu_job& job, const int8_t* a, const int8_t* w, const tpu_param* p, int8_t* o);

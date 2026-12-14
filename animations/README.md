@@ -7,6 +7,7 @@ Manim (Community Edition) videos of the 8×8 systolic array, in the style of 3Bl
 | `TilePass` | one tile, clock by clock: skewed activations and weights, the diagonal wave of beats, each PE handing its sum to the column collect, and pixel rows leaving one per clock |
 | `LayerTiles` | a toy 1×1 conv layer (4×6×8 → 4×6×16) run as 6 back-to-back tiles, with input pixels, weights and every output channel cell lighting up |
 | `LayerJob` | the same toy layer (4×6×K → 4×6×16) clock by clock, like the interactive version: input pixels, the input channel being fed, the 16×K weight grid, the array with row/column headers and per-PE beat counts, and all 384 output cells |
+| `DepthwiseJob` (`depthwise_tile.py`) | the proposed depthwise mode (`docs/architecture/tpu_architecture.md` §13) on a toy 3×8×8 → 3×8×8 layer, clock by clock in the `LayerJob` layout: the input channel with its zp padding ring, the per-channel 3×3 kernels, `window_fetch` picking 8 lanes out of 3 A_BUF words, the block-diagonal `in_b` word, the array with per-PE tap counts (only column *c* accumulates during channel *c*'s 9 beats), and all 192 output cells |
 
 ## Setup (once)
 
@@ -29,6 +30,14 @@ cd animations
 - Use `-qh` for 1080p or `-qk` for 4K once it looks right.
 - Swap `TilePass` for `LayerTiles` or `LayerJob` for the other scenes, or use `-a` to render all three.
 
-Videos are written to `animations/media/videos/systolic_tile/<quality>/`. The `media/` folder is ignored by git.
+For the depthwise scene:
+
+```powershell
+..\.venv\Scripts\manim.exe -pqh depthwise_tile.py DepthwiseJob
+```
+
+It has about 230 clocks (3 tiles × 72 beats), so it renders much more slowly than the other scenes: several minutes at 480p, longer at 1080p. The first tile plays clock by clock, the middle speeds up, and the last tile's drain slows down again.
+
+Videos are written to `animations/media/videos/<file name>/<quality>/`. The `media/` folder is ignored by git.
 
 To change the beats per tile, edit the constants at the top of `systolic_tile.py`: `K` for `TilePass`, `LAYER_K` for `LayerJob` (try 16 or 32; the video gets longer).

@@ -1,11 +1,11 @@
---axi-lite register file of the tpu (register map v1, docs/architecture/tpu_architecture.md section 7)
+--axi-lite register file of the tpu (register map v2, docs/architecture/tpu_architecture.md section 7)
 --handshake follows lab 7 conv_config.vhd (easyaxil): one write or read in flight, 32-bit accesses only
 --0x00 ctrl     w   [0] start (one-clock pulse), [1] soft_reset (one-clock pulse)
 --0x04 status   r/w [0] busy, [1] done (sticky, write 1 to clear, cleared by start), [2] error (sticky, w1c)
---0x08 version  r   0x00010000
+--0x08 version  r   0x00020000
 --0x0c config   r   [7:0] rows, [15:8] cols
 --0x10 num_g    rw  pixel groups per job (g >= 1)
---0x14 num_k    rw  beats per tile (8 <= k <= 4095)
+--0x14 num_k    rw  beats per tile (8 <= k <= 4095), ignored in depthwise mode (k = 72)
 --0x18 num_f    rw  filter groups per job (f >= 1)
 --0x1c a_base   rw  a_buf word address
 --0x20 w_base   rw  w_buf word address
@@ -15,6 +15,14 @@
 --0x30 qparam   rw  [7:0] out_zp, [15:8] act_min, [23:16] act_max (signed)
 --0x34 cycles   r   clocks of the last (or running) job
 --0x38 tiles    r   tiles written by the last (or running) job
+--depthwise 3x3 jobs (section 13): num_f = channels/8, num_g = output rows * output groups per row
+--0x3c mode     rw  [0] 0 = 1x1 / im2col, 1 = depthwise 3x3
+--0x40 in_w     rw  input image width in pixels
+--0x44 in_h     rw  input image height in pixels
+--0x48 stride   rw  1 (padding 1 on every side) or 2 (padding on the bottom and right only)
+--0x4c in_zp    rw  [7:0] value of a pixel outside the image (signed)
+--0x50 y0       rw  image row held at a_base (first row of the band in a_buf)
+--0x54 out_y0   rw  first output row of the job
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -22,7 +30,7 @@ use ieee.numeric_std.all;
 
 entity tpu_regs is
     generic(
-        addr_w : integer := 6;--byte address bits seen by the register file (16 registers)
+        addr_w : integer := 7;--byte address bits seen by the register file (32 registers)
         rows : integer := 8;
         cols : integer := 8
     );
@@ -60,6 +68,13 @@ entity tpu_regs is
         out_zp : out std_logic_vector(7 downto 0);
         act_min : out std_logic_vector(7 downto 0);
         act_max : out std_logic_vector(7 downto 0);
+        dw_mode : out std_logic;
+        in_w : out std_logic_vector(11 downto 0);
+        in_h : out std_logic_vector(11 downto 0);
+        stride2 : out std_logic;
+        in_zp : out std_logic_vector(7 downto 0);
+        y0 : out std_logic_vector(11 downto 0);
+        out_y0 : out std_logic_vector(11 downto 0);
 
         busy : in std_logic;
         done : in std_logic;--one-clock pulse when a job finishes
@@ -71,7 +86,7 @@ end tpu_regs;
 
 architecture rtl of tpu_regs is
 
-    constant version : std_logic_vector(31 downto 0) := x"00010000";
+    constant version : std_logic_vector(31 downto 0) := x"00020000";
 
     signal wr_ready : std_logic := '0';
     signal wr_resp : std_logic := '0';
@@ -94,6 +109,13 @@ architecture rtl of tpu_regs is
     signal r_o_stride : std_logic_vector(31 downto 0) := (others => '0');
     signal r_p_base : std_logic_vector(31 downto 0) := (others => '0');
     signal r_qparam : std_logic_vector(31 downto 0) := (others => '0');
+    signal r_mode : std_logic_vector(31 downto 0) := (others => '0');
+    signal r_in_w : std_logic_vector(31 downto 0) := (others => '0');
+    signal r_in_h : std_logic_vector(31 downto 0) := (others => '0');
+    signal r_stride : std_logic_vector(31 downto 0) := (others => '0');
+    signal r_in_zp : std_logic_vector(31 downto 0) := (others => '0');
+    signal r_y0 : std_logic_vector(31 downto 0) := (others => '0');
+    signal r_out_y0 : std_logic_vector(31 downto 0) := (others => '0');
 
 begin
 
@@ -153,6 +175,13 @@ begin
                 r_o_stride <= (others => '0');
                 r_p_base <= (others => '0');
                 r_qparam <= (others => '0');
+                r_mode <= (others => '0');
+                r_in_w <= (others => '0');
+                r_in_h <= (others => '0');
+                r_stride <= (others => '0');
+                r_in_zp <= (others => '0');
+                r_y0 <= (others => '0');
+                r_out_y0 <= (others => '0');
             else
                 if wr_ready = '1' then
                     case to_integer(unsigned(wr_index)) is
@@ -178,6 +207,13 @@ begin
                         when 10 => r_o_stride <= s_axi_wdata;
                         when 11 => r_p_base <= s_axi_wdata;
                         when 12 => r_qparam <= s_axi_wdata;
+                        when 15 => r_mode <= s_axi_wdata;
+                        when 16 => r_in_w <= s_axi_wdata;
+                        when 17 => r_in_h <= s_axi_wdata;
+                        when 18 => r_stride <= s_axi_wdata;
+                        when 19 => r_in_zp <= s_axi_wdata;
+                        when 20 => r_y0 <= s_axi_wdata;
+                        when 21 => r_out_y0 <= s_axi_wdata;
                         when others => null;
                     end case;
                 end if;
@@ -216,6 +252,13 @@ begin
                     when 12 => rd_data <= r_qparam;
                     when 13 => rd_data <= cycles;
                     when 14 => rd_data <= tiles;
+                    when 15 => rd_data <= r_mode;
+                    when 16 => rd_data <= r_in_w;
+                    when 17 => rd_data <= r_in_h;
+                    when 18 => rd_data <= r_stride;
+                    when 19 => rd_data <= r_in_zp;
+                    when 20 => rd_data <= r_y0;
+                    when 21 => rd_data <= r_out_y0;
                     when others => null;
                 end case;
             end if;
@@ -235,5 +278,12 @@ begin
     out_zp <= r_qparam(7 downto 0);
     act_min <= r_qparam(15 downto 8);
     act_max <= r_qparam(23 downto 16);
+    dw_mode <= r_mode(0);
+    in_w <= r_in_w(11 downto 0);
+    in_h <= r_in_h(11 downto 0);
+    stride2 <= r_stride(1);
+    in_zp <= r_in_zp(7 downto 0);
+    y0 <= r_y0(11 downto 0);
+    out_y0 <= r_out_y0(11 downto 0);
 
 end architecture rtl;

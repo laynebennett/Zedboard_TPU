@@ -59,7 +59,7 @@ NOTE: Program on zedboard will hang on std::cout or xil_printf after killing thi
 
 ## TPU tests
 `src/main.cpp` runs `tpu_tests()` (`src/tpu_tests.cpp`). It uses the job data in
-`../sw/tests/tpu_core_jobs.h`: the 7 jobs `tpu_core_tb` checks in simulation.
+`../sw/tests/tpu_core_jobs.h`: the 13 jobs (7 1×1, 6 depthwise) `tpu_core_tb` checks in simulation.
 
 On the lab computer (`make build`, then `./build/main`), it runs the software model of a TPU job
 (`src/tpu_ref.cpp`, bit-exact with the hardware) on every job and compares the result with the
@@ -70,7 +70,7 @@ On the ZedBoard it runs the same model check, then:
 - every job on the TPU, with the CDMA copying A/W/P in. Before each job all of O_BUF is filled
   with a sentinel; afterwards all 128 KB are read back and every byte compared: the job's outputs,
   the stride gaps, and everything outside the job.
-- CYCLES/TILES for each job (simulation gives G·F·K + 38), and the time on the TPU against the
+- CYCLES/TILES for each job (simulation gives G·F·K + 38 for 1×1 jobs, G·F·72 + 45 for depthwise), and the time on the TPU against the
   software model on the ARM
 - a soft reset in the middle of a job, then a rerun
 
@@ -97,7 +97,7 @@ The driver uses the addresses in `docs/architecture/tpu_architecture.md` §8. If
 changes, update the `TPU_*_BASE` defines at the top of `../sw/driver/tpu.h`.
 
 If it fails:
-- Version is not `0x00010000`: the wrong bitstream or addresses. Re-export the XSA with the
+- Version is not `0x00020000`: the wrong bitstream or addresses. Re-export the XSA with the
   bitstream and rerun `create_vitis`.
 - `cdma error`: a buffer or DDR isn't mapped in the CDMA's address space in the Address Editor.
 - `timeout`: the core never finished. Check tpu_core's clock and reset in the block design.

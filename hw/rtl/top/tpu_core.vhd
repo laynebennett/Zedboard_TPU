@@ -20,7 +20,7 @@ entity tpu_core is
         s_axi_lite_aresetn : in std_logic;
         s_axi_lite_awvalid : in std_logic;
         s_axi_lite_awready : out std_logic;
-        s_axi_lite_awaddr : in std_logic_vector(5 downto 0);
+        s_axi_lite_awaddr : in std_logic_vector(6 downto 0);
         s_axi_lite_awprot : in std_logic_vector(2 downto 0);
         s_axi_lite_wvalid : in std_logic;
         s_axi_lite_wready : out std_logic;
@@ -31,7 +31,7 @@ entity tpu_core is
         s_axi_lite_bresp : out std_logic_vector(1 downto 0);
         s_axi_lite_arvalid : in std_logic;
         s_axi_lite_arready : out std_logic;
-        s_axi_lite_araddr : in std_logic_vector(5 downto 0);
+        s_axi_lite_araddr : in std_logic_vector(6 downto 0);
         s_axi_lite_arprot : in std_logic_vector(2 downto 0);
         s_axi_lite_rvalid : out std_logic;
         s_axi_lite_rready : in std_logic;
@@ -135,6 +135,14 @@ architecture rtl of tpu_core is
     signal out_zp : std_logic_vector(7 downto 0);
     signal act_min : std_logic_vector(7 downto 0);
     signal act_max : std_logic_vector(7 downto 0);
+    signal dw_mode : std_logic;
+    signal in_w : std_logic_vector(11 downto 0);
+    signal in_h : std_logic_vector(11 downto 0);
+    signal stride2 : std_logic;
+    signal in_zp : std_logic_vector(7 downto 0);
+    signal y0 : std_logic_vector(11 downto 0);
+    signal out_y0 : std_logic_vector(11 downto 0);
+    signal job_k : std_logic_vector(11 downto 0);--num_k, or 72 in depthwise mode
 
     signal busy : std_logic := '0';
     signal job_start : std_logic;
@@ -200,7 +208,7 @@ begin
     end process;
 
     u_regs : entity work.tpu_regs
-        generic map(addr_w => 6, rows => 8, cols => 8)
+        generic map(addr_w => 7, rows => 8, cols => 8)
         port map(
             clk => clk,
             rstn => rstn,
@@ -233,6 +241,13 @@ begin
             out_zp => out_zp,
             act_min => act_min,
             act_max => act_max,
+            dw_mode => dw_mode,
+            in_w => in_w,
+            in_h => in_h,
+            stride2 => stride2,
+            in_zp => in_zp,
+            y0 => y0,
+            out_y0 => out_y0,
             busy => busy,
             done => job_done,
             err => any_err,
@@ -241,8 +256,10 @@ begin
         );
 
     --a job starts on start when idle and the loop counts are valid (g, f >= 1, k >= 8)
+    --a depthwise job always has k = 72 (8 channels x 9 taps) and needs in_w >= 1
+    job_k <= std_logic_vector(to_unsigned(72, 12)) when dw_mode = '1' else num_k;
     job_start <= '1' when start = '1' and busy = '0' and unsigned(num_g) /= 0 and unsigned(num_f) /= 0
-                          and unsigned(num_k) >= 8 else '0';
+                          and unsigned(job_k) >= 8 and (dw_mode = '0' or unsigned(in_w) /= 0) else '0';
     any_err <= job_err or param_err;
 
     process(clk)
@@ -297,10 +314,17 @@ begin
             rstn => core_rstn,
             start => job_start,
             num_g => num_g,
-            num_k => num_k,
+            num_k => job_k,
             num_f => num_f,
             a_base => a_base,
             w_base => w_base,
+            dw => dw_mode,
+            in_w => in_w,
+            in_h => in_h,
+            stride2 => stride2,
+            in_zp => in_zp,
+            y0 => y0,
+            out_y0 => out_y0,
             issuing => open,
             abuf_addr => a_addr,
             abuf_en => a_en,

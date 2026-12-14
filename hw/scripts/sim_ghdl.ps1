@@ -20,6 +20,7 @@ $Rtl = @(
     "hw\rtl\array\systolic_array.vhd",
     "hw\rtl\postproc\requant.vhd",
     "hw\rtl\control\tpu_regs.vhd",
+    "hw\rtl\control\window_fetch.vhd",
     "hw\rtl\control\tile_sequencer.vhd",
     "hw\rtl\control\param_loader.vhd",
     "hw\rtl\postproc\out_transpose.vhd",

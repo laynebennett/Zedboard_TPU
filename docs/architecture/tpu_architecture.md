@@ -65,7 +65,7 @@ test still needs `export_tflite.py --hw` (§12).
 | 1×1 conv (13 layers) | 539.5 M (94.9%) | **array** | direct: K = C_in |
 | first 3×3 conv, stride 2 | 10.8 M (1.9%) | **array** | CPU builds im2col rows (K = 27), then the array runs it like a 1×1 conv |
 | classifier (1×1 conv, 1024 → 1001, 1 pixel) | 1.0 M (0.2%) | **array** | a 1×1 conv on one pixel; 7 of 8 rows idle, but memory-bound anyway |
-| depthwise 3×3 (13 layers) | 17.4 M (3.1%) | **CPU** (v1) | TFLite reference kernel on the blocked layout (§3) |
+| depthwise 3×3 (13 layers) | 17.4 M (3.1%) | **CPU** (v1); **array** proposed (§13) | v1: TFLite reference kernel on the blocked layout (§3). Proposed: K = 72 tiles with block-diagonal weights and a `window_fetch` block, ~15.5 ms (§13) |
 | QUANTIZE in (uint8 → int8) | — | CPU | `x − 128`, folded into the im2col pass |
 | MEAN (global average pool) | — | CPU | 7×7×1024 → 1024 |
 | reshape, softmax, QUANTIZE out | — | CPU | reference kernels on 1001 values |
@@ -73,6 +73,8 @@ test still needs `export_tflite.py --hw` (§12).
 Depthwise can't keep an output-stationary array busy. Each output depends on one channel only, so
 a PE row can't share one activation across 8 filters. On the array it would run at 1/8 use with a
 9× im2col blow-up, so v1 leaves it on the CPU. **It is the main risk to end-to-end latency** (§9).
+§13 proposes running it on the array anyway, still at 1/8 use, but without the im2col copy:
+the hardware reads the 3×3 window straight from A_BUF.
 
 ## 3. Data layouts
 
@@ -213,16 +215,16 @@ Software orchestration follows the lab 7 pattern. The CPU issues CDMA copies bet
 buffers, programs a job, polls `done`, and overlaps the next copy with the current job using the
 ping-pong halves.
 
-## 7. Register map (AXI-Lite, 32-bit registers) — to freeze as v1
+## 7. Register map (AXI-Lite, 32-bit registers), v2
 
 | offset | name | access | bits |
 |---|---|---|---|
 | 0x00 | CTRL | W | [0] START (self-clearing, also clears DONE), [1] SOFT_RESET (clears the datapath, keeps the registers) |
 | 0x04 | STATUS | R / W1C | [0] BUSY, [1] DONE (sticky, write 1 to clear), [2] ERROR (sticky, write 1 to clear: START while busy or with G = 0, F = 0 or K < 8, or a parameter underrun) |
-| 0x08 | VERSION | R | 0x0001_0000 (v1.0) |
+| 0x08 | VERSION | R | 0x0002_0000 (v2.0: v1 plus depthwise, §13) |
 | 0x0C | CONFIG | R | [7:0] rows = 8, [15:8] cols = 8 |
 | 0x10 | NUM_G | RW | pixel groups in the job (G ≥ 1) |
-| 0x14 | NUM_K | RW | beats per tile (8 ≤ K ≤ 4095) |
+| 0x14 | NUM_K | RW | beats per tile (8 ≤ K ≤ 4095); ignored in depthwise mode (K = 72) |
 | 0x18 | NUM_F | RW | filter groups in the job (F ≥ 1) |
 | 0x1C | A_BASE | RW | A_BUF word address (64-bit words) |
 | 0x20 | W_BASE | RW | W_BUF word address |
@@ -232,6 +234,15 @@ ping-pong halves.
 | 0x30 | QPARAM | RW | [7:0] out_zp, [15:8] act_min, [23:16] act_max (all signed) |
 | 0x34 | CYCLES | R | clocks from START to DONE of the last job |
 | 0x38 | TILES | R | tiles completed in the last job |
+| 0x3C | MODE | RW | [0] 0 = 1×1 / im2col (v1 behaviour), 1 = depthwise 3×3 |
+| 0x40 | IN_W | RW | depthwise: input width in pixels |
+| 0x44 | IN_H | RW | depthwise: input height in pixels |
+| 0x48 | STRIDE | RW | depthwise: 1 (padding 1 on every side) or 2 (padding bottom/right only) |
+| 0x4C | IN_ZP | RW | depthwise: [7:0] value of a pixel outside the image (signed) |
+| 0x50 | Y0 | RW | depthwise: image row held at A_BASE (first row of the band) |
+| 0x54 | OUT_Y0 | RW | depthwise: first output row of the job |
+
+The AXI-Lite address is 7 bits (32 slots). A v1 driver that never writes MODE keeps working.
 
 ## 8. Memory map (GP0 view; CDMA uses the same addresses)
 
@@ -292,6 +303,9 @@ Expected accelerator-side latency is about 61–63 ms plus CPU layers, against C
 
 1. **Depthwise on the CPU for v1.** Options if it turns out too slow: a NEON-optimized kernel,
    running it on the second A9 core, or a small dedicated depthwise unit (stretch).
+   **Now proposed instead:** depthwise on the array (§13). The project's focus is the
+   accelerator, not an optimized CPU kernel. To decide: §13 as v2, including row-aligned PB8
+   (§13.4) and the register map growing to `addr_w = 7`.
 2. **PB8 / FB8 layouts** (§3), and adding FB8 + parameter-table output to `export_tflite.py`.
 3. **Buffer sizes:** 3 × 128 KB + 16 KB (about 100 BRAM36). Smaller buffers break the
    "every layer fits W-resident or A-resident" rule. Larger ones don't fit next to the block
@@ -308,10 +322,215 @@ Expected accelerator-side latency is about 61–63 ms plus CPU layers, against C
 1. `export_tflite.py --hw`: FB8 weights + P_BUF table; golden PB8 activations.
 2. `out_transpose`, `param_loader`, `tile_sequencer`, `tpu_regs`. **Done**, tested together
    through `tpu_core_tb` rather than one unit testbench each.
-3. `tpu_core`: **done** with random jobs (`hw/tb/gen/gen_tpu_core_vectors.py`: 7 jobs including
+3. `tpu_core`: **done** with random jobs (`hw/tb/gen/gen_tpu_core_vectors.py`: 7 1×1 jobs including
    K = 8 with a new filter group on every tile, K = 27 with offset bases and output gaps, K = 300,
    plus a soft reset mid-job). Still to do: run one whole 1×1 layer (layer 3) from PB8 golden input
    to PB8 golden output, then an A-resident layer (layer 15), once step 1 exists. The out-of-context
    build of `tpu_core` is **done**: WNS positive at 150 MHz, 160 DSPs (LUT/FF not recorded yet).
 4. Block design changes (§6), bitstream, driver (`sw/driver/`), memory/CDMA bandwidth test on the board.
 5. Layer scheduler in `sw/app/` with CPU depthwise, mean and softmax. Full MobileNet V1 bit-exact.
+
+## 13. Depthwise on the TPU (proposed v2, for review)
+
+**Status: BUILT in RTL, passing in simulation; not yet on the board.** `window_fetch.vhd`, the
+sequencer's depthwise mode and the v2 registers pass `tpu_core_tb` at BRAM latency 1 and 2, with 6
+depthwise jobs (stride 1 and 2, row padding, output gaps, two band jobs with Y0 ≠ 0, a non-default
+IN_ZP) mixed among the 7 1×1 jobs, and six deliberate bugs are all caught. Depthwise overhead is
+45 clocks per job (38 as for 1×1, plus 3 setup clocks and 4 for `window_fetch`). Still to do: an
+out-of-context build, the block design rebuild, and the board run. It replaces "depthwise on the
+CPU" (§2, decision 1 in §11). The project's focus is the accelerator, not an optimized CPU kernel,
+so this section runs the 13 depthwise layers on the existing array with as few changes as
+possible.
+
+**Unchanged:** the systolic array, the 8 requant lanes, `param_loader`, `out_transpose`, the
+O_BUF layout and the W-side addressing. **Changed:**
+- the A side, through a new `window_fetch` block
+- a depthwise address loop in `tile_sequencer`
+- new registers
+- how depthwise layers are scheduled
+- the offline weight layout
+
+### 13.1 The depthwise layers in the model
+
+All 13 come in two kinds, read from `model/mobilenet_v1/weights/mobilenet_v1.json`:
+
+| kind | layers | padding | sizes (in → out) |
+|---|---|---|---|
+| stride 1 | 2, 6, 10, 14–22, 26 | 1 pixel on every side | 112²×32, 56²×128, 28²×256, 14²×512 (×5), 7²×1024 |
+| stride 2 | 4, 8, 12, 24 | bottom and right only (`pad_top = pad_left = 0`) | 112²×64 → 56², 56²×128 → 28², 28²×256 → 14², 14²×512 → 7² |
+
+Every depthwise layer fits the existing requant hardware:
+- input zero point −128
+- per-channel right shifts of 1–10
+- multipliers ≥ 2³⁰
+
+### 13.2 The idea: the same tile, with K = 72
+
+A depthwise tile is the same tile as a 1×1 conv: **8 pixels (rows) × 8 channels (columns)**. Only
+the beats change:
+
+```
+1x1 conv:   K = C_in beats, one input channel per beat, all 8 columns use it
+depthwise:  K = 72 beats = 8 channels x 9 taps
+
+  beats  0..8    channel 0's 9 taps   -> only column 0 has nonzero weights
+  beats  9..17   channel 1's 9 taps   -> only column 1
+  ...
+  beats 63..71   channel 7's 9 taps   -> only column 7
+```
+
+During channel *c*'s 9 beats, the other 7 columns multiply by zero, so their sums don't move.
+After 72 beats, column *c* holds channel *c*'s depthwise sum. The finish (`in_last` on beat 71),
+requant, transpose and O_BUF write are the same as for a 1×1 tile.
+
+**Why 1/8 speed:** each row hands one activation to all 8 columns, and in depthwise only one
+column (that channel) wants it. The limit comes from how the array is wired, not from memory
+bandwidth, so better addressing can't remove it. §13.8 describes the engine that would.
+
+### 13.3 Weights: block-diagonal (offline, no hardware)
+
+For channel group *f*, W_BUF holds 72 words in beat order. Word `f*72 + (c*9 + dy*3 + dx)` has
+byte *c* = weight of channel `8f + c` at tap `(dy, dx)`; the other 7 bytes are 0. The W side reads
+them sequentially as today (`W_BASE + f*K + k` with K = 72). A layer's weights are 72·C bytes,
+at most 72 KB (C = 1024), so they always fit W_BUF at once. P_BUF holds C entries, at most
+1024, exactly its size.
+
+The folded bias is computed as for the first layer: `bias − in_zp·Σw` over all 9 taps. Pad pixels
+must therefore read as `in_zp`, which `window_fetch` does (§13.5).
+
+### 13.4 Activation layout: every image row starts a new pixel group
+
+In PB8 (§3), a group of 8 pixels can run from the end of one image row into the next. For a
+stride-2 tile, the input window would then be in two separate pieces. One rule fixes it: **pad
+every image row to a multiple of 8 pixels** ("row-aligned PB8"). The group for output row *yo*,
+word *xw* holds pixels `(yo, 8·xw .. 8·xw + 7)`.
+
+| width | padded to | extra pixels |
+|---|---|---|
+| 112, 56 | same | none |
+| 28 | 32 | +14% |
+| 14 | 16 | +14% (196 → 224 pixels, 25 → 28 groups) |
+| 7 | 8 | none (49 pixels already round up to 56) |
+
+The 1×1 layers don't care which pixels share a group, so they need no change. They compute
+garbage for the pad pixels, which `window_fetch` masks and the CPU mean skips. Cost: about
+**+5 ms** of array time on the 28×28 and 14×14 layers.
+
+### 13.5 New block: `window_fetch`
+
+`window_fetch` sits between A_BUF's read data and the array's `in_a`. For each (channel *c*,
+tap row *dy*) of a tile, the sequencer reads **3 consecutive A_BUF words** (24 bytes of one input
+row of channel *c*). `window_fetch` then sends **3 beats**, one per *dx*:
+
+```
+lane i of beat dx = window[s*i + dx + off]      s = stride; off = 7 for stride 1, 0 for stride 2
+                  = in_zp   if input pixel (y, x) is outside the image:
+                              x = s*xo + i + dx - pad < 0 or >= IN_W, or y outside 0 .. IN_H-1
+```
+
+- **Which 3 words:**
+  - stride 1: input words `xw-1, xw, xw+1` (the window starts 8 pixels left of the group)
+  - stride 2: words `2xw, 2xw+1, 2xw+2` (17 bytes needed)
+
+  A word left of the image (`xw-1` when `xw = 0`) or a row outside the image isn't read; all its
+  lanes are masked.
+- **Throughput:** 3 reads feed 3 beats, so it's still one A_BUF read per clock, as today. There are
+  two 24-byte windows: one fills while the other sends beats.
+- **Size:** 8 byte multiplexers with 24 inputs each, one bounds compare per lane, and the window
+  registers. **No DSPs.**
+- **Timing:** it adds a fixed delay to the A side. `tile_sequencer` delays the W side, `valid` and
+  `last` by the same amount, the same way it already matches the BRAM latency.
+
+### 13.6 Sequencer and registers
+
+In depthwise mode, `tile_sequencer` keeps its g and f loops and swaps the A-address loop:
+
+```
+for g in 0 .. G-1:                      -- output group: output row yo, word xw (row-aligned)
+  for f in 0 .. F-1:                    -- channel group, F = C/8
+    for c in 0 .. 7, dy in 0 .. 2:      -- 24 window loads per tile
+      for w in 0 .. 2:
+        A_BUF[A_BASE + ((s*yo + dy - pad - Y0)*IN_WG + xw0 + w)*C + 8f + c]
+                                        -- xw0 = xw - 1 (stride 1) or 2*xw (stride 2)
+      -> window_fetch sends beats dx = 0, 1, 2
+    O_BUF[O_BASE + g*C + f*8 + c], c = 0..7            -- unchanged
+```
+
+- K is fixed at 72.
+- `in_last` comes on beat 71.
+- The param loader reads `P_BASE + f*8 + c` as now.
+
+New registers (full list in §7): MODE, IN_W, IN_H, STRIDE, IN_ZP, Y0 and OUT_Y0. Fewer than first
+proposed, because the hardware works the rest out itself:
+- **C** is 8·NUM_F.
+- **PAD** follows from STRIDE (1 → padding 1 on every side, 2 → bottom/right only), which is what
+  TFLite's SAME padding gives for every depthwise layer in this model.
+- **IN_WG, OUT_WG** are ceil(IN_W/8) and ceil(ceil(IN_W/STRIDE)/8).
+- **The row stride and first address** take two multiplies, done once in 3 setup clocks after
+  START.
+
+OUT_Y0 is new: it tells the sequencer which output row the job starts at, so a band job knows its
+real image rows (for the top/bottom masks). NUM_G = output rows × OUT_WG. VERSION is
+`0x0002_0000`; the 1×1 registers and their behaviour stay the same.
+
+### 13.7 Scheduling: row bands
+
+The largest depthwise input, 112×112×64 at 784 KB, is far bigger than A_BUF. So a depthwise layer
+runs in **bands of output rows**:
+- **Once per layer:** the block-diagonal weights go into W_BUF and the C parameter entries into
+  P_BUF.
+- **Each band:**
+  - The CDMA copies the band's input rows into one half of A_BUF, plus the **halo rows** the
+    window needs: 1 above and 1 below for stride 1, 1 below for stride 2.
+  - Y0 tells `window_fetch` which image row the band starts at, so only the real image edges are
+    padded.
+  - One job computes the band; the outputs go to O_BUF and back to DDR.
+- **Overlap:** while one band computes, the next band's input loads into the other half of A_BUF,
+  the same ping-pong as the 1×1 W-resident mode (§4).
+
+### 13.8 What it buys, and the step after it
+
+| depthwise time per inference | estimate |
+|---|---|
+| CPU, plain C loop (rate measured on the board, ~9 ns/MAC) | ~160 ms |
+| **TPU, this design** (2.32 M clocks at 150 MHz) | **~15.5 ms** |
+
+Clocks per layer = output groups × C/8 × 72, with row-aligned groups:
+
+| layer | clocks |
+|---|---|
+| 2 | 451,584 |
+| 4 | 225,792 |
+| 6 | 451,584 |
+| 8 | 129,024 |
+| 10 | 258,048 |
+| 12 | 64,512 |
+| 14–22 | 129,024 each |
+| 24 | 32,256 |
+| 26 | 64,512 |
+
+- **Data:** each depthwise input and output crosses DDR once, about 5.4 MB in total. With band
+  ping-pong that's under the compute time if the CDMA reaches about 600 MB/s. The CDMA's own
+  bandwidth is still to be measured (§6).
+- **Whole network:** about 60 ms of 1×1 (§9), plus 5 ms of row padding, plus 15.5 ms of depthwise,
+  so **about 80 ms on the TPU**. The CPU keeps only the input quantize, the average pool, softmax
+  and the first-layer im2col.
+
+**The step after this** removes the 1/8 limit: a dedicated depthwise engine with 3-row line
+buffers and a 3×3 multiply tree per channel lane, feeding the existing requant lanes. About
+2–3 ms instead of 15.5, but it needs new DSPs (about 60 are free, §10) and a new datapath. It's
+only worth considering once this design works.
+
+### 13.9 Build and verification order
+
+1. **Export:** block-diagonal weights, row-aligned layout and band plans in
+   `export_tflite.py --hw`. Its NumPy model runs every depthwise layer the TPU way (K = 72,
+   zero-weight beats, masked window) and must match TFLite's golden outputs bit for bit.
+2. **`window_fetch`, sequencer mode, registers, `tpu_core_tb`: done.** Random depthwise jobs
+   from the vector generator cover stride 1 and 2, all four image edges, band boundaries and BRAM
+   latency 1 and 2, all through `tpu_core_tb` (no separate unit testbench). Still to do: the
+   out-of-context build, which must still meet 150 MHz.
+3. **Board:** the `software_testing` harness test, which now includes the depthwise jobs, then
+   one real depthwise layer against its golden output.
+
+Effort: about one week, mostly `window_fetch`, the sequencer mode and the tests.

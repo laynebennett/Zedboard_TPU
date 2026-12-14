@@ -37,6 +37,15 @@ int tpu_start(const tpu_job* job) {
     tpu_write(TPU_O_STRIDE, job->o_stride);
     tpu_write(TPU_P_BASE, job->p_base);
     tpu_write(TPU_QPARAM, q);
+    tpu_write(TPU_MODE, job->mode);
+    if (job->mode == TPU_MODE_DEPTHWISE) {
+        tpu_write(TPU_IN_W, job->in_w);
+        tpu_write(TPU_IN_H, job->in_h);
+        tpu_write(TPU_STRIDE, job->stride);
+        tpu_write(TPU_IN_ZP, (uint32_t)(uint8_t)job->in_zp);
+        tpu_write(TPU_Y0, job->y0);
+        tpu_write(TPU_OUT_Y0, job->out_y0);
+    }
     tpu_write(TPU_CTRL, TPU_CTRL_START);
     if (tpu_read(TPU_STATUS) & TPU_STATUS_ERROR) {//the core rejects a start while busy or with g/f = 0 or k < 8
         tpu_write(TPU_STATUS, TPU_STATUS_ERROR);
