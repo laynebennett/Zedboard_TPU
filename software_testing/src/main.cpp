@@ -1,9 +1,11 @@
 #include <iostream>
 #include "Types.h"
 #include "tpu_tests.h"
+#include "model_tests.h"
 
 void run_tests(){
 	tpu_tests();
+	model_tests();
 }
 
 #ifdef ZEDBOARD

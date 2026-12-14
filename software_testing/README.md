@@ -106,5 +106,30 @@ If it fails:
 - Wrong O_BUF bytes: send the full output. The first wrong word and byte point to the part that
   broke.
 
+## MobileNet V1 on the TPU
+After the TPU tests, `src/main.cpp` runs `model_tests()` (`src/model_tests.cpp`). It walks the TPU
+plan that `model/scripts/export_hw.py` wrote (`../model/mobilenet_v1/hw/mobilenet_v1_hw.h`, reached
+through `../sw/tests/mobilenet_v1_hw_plan.h`): 289 steps of CDMA copies, 84 TPU jobs and 3 CPU steps
+(input quantize, first-layer im2col, average pool). Every layer's output stays in a 6 MB activation
+arena and is compared with TFLite's golden output for the Grace Hopper image. It prints, per layer,
+the jobs, TPU clocks, time and the result, then the top-5 classes (653 = military uniform) and the
+total time.
+
+On the lab computer (`make build`, then `./build/main`) the same steps run with `memcpy` and the
+software model of a job, reading the data from `../model/`. That checks the plan and the CPU steps
+with no board.
+
+On the ZedBoard the blob (4.7 MB), the input image and the golden outputs have to be in DDR first.
+`flash_vitis` downloads them over JTAG (about 10 MB, so it takes a little longer) with:
+```sh
+./scripts/flash_vitis -load_tcl ../model/mobilenet_v1/hw/mobilenet_v1_hw_load.tcl
+```
+They go to `0x10000000`, well above the program. Without `-load_tcl` the TPU tests still run and the
+model test reports that the data isn't loaded. If you rerun `export_hw.py`, rebuild too: the
+program checks the data against checksums in the header.
+
+If a layer fails, the first wrong byte (y, x, channel) and the layer's kind point at the cause:
+a CPU step, a 1×1 job, or a depthwise band.
+
 ## Help! Zedboard library header files are not found!
 Make sure the `workspace` has been created using `./scripts/create_vitis ...` and make sure the C++ extension by Microsoft is installed and the Configuration Provider (bottom right corner) says `Zedboard`, not `Local`.

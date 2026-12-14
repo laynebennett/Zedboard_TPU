@@ -24,6 +24,12 @@ int32_t rdbpot(int32_t x, uint32_t e) {
 
 }
 
+int32_t tpu_ref_mbqm(int32_t x, int32_t mult, int shift) {
+    const int left = shift > 0 ? shift : 0;
+    const uint32_t right = shift > 0 ? 0u : (uint32_t)(-shift);
+    return rdbpot(srdhm((int32_t)((uint32_t)x << left), mult), right);
+}
+
 int8_t tpu_ref_requant(int32_t acc, int32_t bias, int32_t mult, uint32_t rshift, int zp, int lo, int hi) {
     int32_t x = (int32_t)((uint32_t)acc+(uint32_t)bias);//32-bit wraparound, like the hardware adder
     int64_t y = (int64_t)rdbpot(srdhm(x, mult), rshift & 31u)+zp;

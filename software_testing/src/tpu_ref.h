@@ -16,5 +16,8 @@
 //and leaves the stride gap untouched, like the hardware
 void tpu_ref_job(const tpu_job& job, const int8_t* a, const int8_t* w, const tpu_param* p, int8_t* o);
 
+//tflite MultiplyByQuantizedMultiplier: x * mult * 2^(shift-31), shift > 0 = left shift
+int32_t tpu_ref_mbqm(int32_t x, int32_t mult, int shift);
+
 //one output: tflite requant of an int32 accumulator
 int8_t tpu_ref_requant(int32_t acc, int32_t bias, int32_t mult, uint32_t rshift, int zp, int lo, int hi);

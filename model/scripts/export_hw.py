@@ -7,6 +7,8 @@ Reads what export_tflite.py wrote (weights/<name>.json + .bin, golden/<sample>/)
                      64-byte aligned, ready to copy into the buffers unchanged
     <name>_hw.h      C tables for the board: layers, tpu jobs and the step list
     <name>_hw.json   the same, for Python tools
+    <name>_hw_load.tcl  xsct script that downloads the blob, one golden sample's input and its
+                     golden outputs into ddr at 0x10000000 over jtag, for the board run
 
 The plan is a flat list of steps the board walks in order:
     COPY dst_space dst_off src_space src_off len   (cdma; spaces BLOB, ACT, ABUF, WBUF, OBUF, PBUF)
@@ -121,6 +123,7 @@ class Plan:
         self.layers = []
         self.jobs = []
         self.steps = []
+        self.cur = 0        # layer the next steps belong to
 
     def blob_add(self, arr):
         off = align(len(self.blob))
@@ -135,7 +138,7 @@ class Plan:
 
     def copy(self, dst, dst_off, src, src_off, n):
         assert n > 0 and n % 8 == 0
-        self.steps.append(dict(type=STEP_COPY, dst=SPACES.index(dst), dst_off=dst_off,
+        self.steps.append(dict(type=STEP_COPY, layer=self.cur, dst=SPACES.index(dst), dst_off=dst_off,
                                src=SPACES.index(src), src_off=src_off, len=n))
 
     def run(self, **job):
@@ -145,10 +148,10 @@ class Plan:
         assert set(job) <= set(full), set(job) - set(full)
         full.update(job)
         self.jobs.append(full)
-        self.steps.append(dict(type=STEP_RUN, job=len(self.jobs) - 1))
+        self.steps.append(dict(type=STEP_RUN, layer=self.cur, job=len(self.jobs) - 1))
 
     def cpu(self, layer):
-        self.steps.append(dict(type=STEP_CPU, layer=layer))
+        self.steps.append(dict(type=STEP_CPU, layer=layer))  # layer is also the cpu step's argument
 
 
 def p_entries(bf, mult, shift, cpad):
@@ -221,12 +224,14 @@ def build(layers, blob):
     producer = {}
     for L in layers:
         k = L["index"]
+        P.cur = k
         op = L["op"]
         src = producer.get(L["input_tensor"])
         h = dict(index=k, op=op, kind="CPU_NONE", in_layer=-1 if src is None else src["index"],
                  in_off=-1 if src is None else src["out_off"], out_off=-1, layout="none",
                  out_h=0, out_w=0, out_c=0, out_cpad=0, in_zp=L["in_zp"], out_zp=L["out_zp"],
-                 q_mult=0, q_shift=0, im2col_off=-1)
+                 q_mult=0, q_shift=0, im2col_off=-1, k=L["k_h"], stride=L["stride_h"], pad_top=L["pad_top"],
+                 pad_left=L["pad_left"])
         if op == "QUANTIZE" and not P.layers:                  # the model input
             _, H, W, C = L["out_shape"]
             h["in_off"] = P.act_alloc(H * W * C)            # the uint8 model input
@@ -424,13 +429,85 @@ def simulate(P, layers, sample_dir):
 # --------------------------------------------------------------------------------------------
 # writers
 # --------------------------------------------------------------------------------------------
+def byte_sum(b):
+    return int(np.frombuffer(b, dtype=np.uint8).sum(dtype=np.uint64)) & 0xffffffff
+
+
+def board_data(model_dir, name, P, sample):
+    """Where the blob, one sample's input and its golden outputs go in ddr (offsets from DATA_BASE)."""
+    sdir = model_dir / "golden" / sample
+    files = [("blob", model_dir / "hw" / f"{name}_hw.bin", -1), ("input", sdir / "input.bin", -1)]
+    for h in P.layers:
+        if h["out_off"] >= 0:
+            files.append(("golden", sdir / f"{h['index']:02d}_{h['op'].lower()}.bin", h["index"]))
+    off = 0
+    out = []
+    for what, f, layer in files:
+        data = bytes(P.blob) if what == "blob" else f.read_bytes()
+        out.append(dict(what=what, file=f, layer=layer, off=off, bytes=len(data), sum=byte_sum(data)))
+        off = align(off + len(data), 4096)
+    return dict(sample=sample, files=out, total=off)
+
+
+def board_data_c(name, P, board):
+    N = name.upper() + "_HW"
+    blob, inp = board["files"][0], board["files"][1]
+    gold = board["files"][2:]
+    out = [
+        "//board data: export_hw.py also writes <name>_hw_load.tcl, which downloads these files into ddr",
+        "//at DATA_BASE over jtag (flash_vitis -load_tcl ...); offsets are from DATA_BASE",
+        f"//golden sample: {board['sample']}",
+        f"#ifndef {N}_DATA_BASE",
+        f"#define {N}_DATA_BASE 0x10000000u",
+        "#endif",
+        f"#define {N}_DATA_BYTES {board['total']}u",
+        f"#define {N}_BLOB_OFF {blob['off']}u",
+        f"#define {N}_BLOB_SUM {blob['sum']}u//sum of the bytes, mod 2^32",
+        f"#define {N}_INPUT_OFF {inp['off']}u",
+        f"#define {N}_INPUT_BYTES {inp['bytes']}u",
+        f"#define {N}_INPUT_SUM {inp['sum']}u",
+        f"#define {N}_NUM_GOLDEN {len(gold)}u",
+        "",
+        "#ifndef TPU_PLAN_GOLDEN_TYPE",
+        "#define TPU_PLAN_GOLDEN_TYPE",
+        "typedef struct {",
+        "    int32_t layer;",
+        "    uint32_t off;//ddr offset from DATA_BASE",
+        "    uint32_t bytes;//out_h*out_w*out_c, int8 nhwc as tflite writes it",
+        "    const char* file;//the same data, relative to the repo root",
+        "} tpu_plan_golden;",
+        "#endif",
+        "",
+        f"static const tpu_plan_golden {name}_hw_golden[{N}_NUM_GOLDEN] = {{",
+    ]
+    root = board["root"]
+    for g in gold:
+        out.append(f'    {{{g["layer"]}, {g["off"]}u, {g["bytes"]}u, "{g["file"].resolve().relative_to(root).as_posix()}"}},')
+    out += ["};", f'#define {N}_BLOB_FILE "{blob["file"].resolve().relative_to(root).as_posix()}"',
+            f'#define {N}_INPUT_FILE "{inp["file"].resolve().relative_to(root).as_posix()}"', ""]
+    return out
+
+
+def write_load_tcl(path, board):
+    lines = ["# generated by model/scripts/export_hw.py, do not edit",
+             f"# downloads the tpu plan's data into ddr over jtag (golden sample {board['sample']})",
+             "# sourced by software_testing/scripts/flash_only_vitis -load_tcl <this file>, after ps7_init",
+             "set here [file dirname [file normalize [info script]]]",
+             "set base 0x10000000",
+             'puts "Downloading model data into ddr"']
+    for f in board["files"]:
+        rel = Path(__import__("os").path.relpath(f["file"].resolve(), path.parent.resolve())).as_posix()
+        lines.append(f"dow -data [file join $here {rel}] [expr {{$base + {f['off']}}}]")
+    path.write_text("\n".join(lines) + "\n", newline="\n")
+
+
 LAYER_FIELDS = ["index", "kind", "in_layer", "in_off", "out_off", "im2col_off", "out_h", "out_w", "out_c",
-                "out_cpad", "in_zp", "out_zp", "q_mult", "q_shift"]
+                "out_cpad", "in_zp", "out_zp", "q_mult", "q_shift", "k", "stride", "pad_top", "pad_left"]
 JOB_FIELDS = ["num_g", "num_k", "num_f", "a_base", "w_base", "o_base", "o_stride", "p_base", "out_zp", "act_min",
               "act_max", "mode", "in_w", "in_h", "stride", "in_zp", "y0", "out_y0"]
 
 
-def write_c(path, name, P, meta):
+def write_c(path, name, P, meta, board):
     N = name.upper() + "_HW"
     n_copy = sum(s["type"] == STEP_COPY for s in P.steps)
     out = [
@@ -466,13 +543,17 @@ def write_c(path, name, P, meta):
         "    int32_t out_zp;",
         "    int32_t q_mult;//CPU_QUANTIZE, CPU_MEAN: multiplier and shift (shift > 0 = left)",
         "    int32_t q_shift;",
+        "    int32_t k;//kernel size, stride and padding (TPU_IM2COL builds its im2col words from them)",
+        "    int32_t stride;",
+        "    int32_t pad_top;",
+        "    int32_t pad_left;",
         "} tpu_plan_layer;",
         "",
         "typedef struct {",
         "    uint8_t type;//STEP_COPY, STEP_RUN or STEP_CPU",
         "    uint8_t dst;//STEP_COPY: SPACE_*",
         "    uint8_t src;",
-        "    uint8_t pad;",
+        "    uint8_t layer;//layer the step belongs to",
         "    uint32_t dst_off;//STEP_COPY: byte offsets and length; STEP_RUN: dst_off = job; STEP_CPU: dst_off = layer",
         "    uint32_t src_off;",
         "    uint32_t len;",
@@ -496,17 +577,19 @@ def write_c(path, name, P, meta):
     out += ["};", "", f"static const tpu_plan_step {name}_hw_steps[{N}_NUM_STEPS] = {{"]
     for s in P.steps:
         if s["type"] == STEP_COPY:
-            out.append(f"    {{STEP_COPY, SPACE_{SPACES[s['dst']]}, SPACE_{SPACES[s['src']]}, 0, "
+            out.append(f"    {{STEP_COPY, SPACE_{SPACES[s['dst']]}, SPACE_{SPACES[s['src']]}, {s['layer']}, "
                        f"{s['dst_off']}u, {s['src_off']}u, {s['len']}u}},")
         elif s["type"] == STEP_RUN:
-            out.append(f"    {{STEP_RUN, 0, 0, 0, {s['job']}u, 0u, 0u}},")
+            out.append(f"    {{STEP_RUN, 0, 0, {s['layer']}, {s['job']}u, 0u, 0u}},")
         else:
-            out.append(f"    {{STEP_CPU, 0, 0, 0, {s['layer']}u, 0u, 0u}},")
-    out += ["};", "", "#endif", ""]
+            out.append(f"    {{STEP_CPU, 0, 0, {s['layer']}, {s['layer']}u, 0u, 0u}},")
+    out += ["};", ""]
+    out += board_data_c(name, P, board)
+    out += ["#endif", ""]
     path.write_text("\n".join(out), newline="\n")
 
 
-def export(model_dir, name=None):
+def export(model_dir, name=None, board_sample="grace_hopper"):
     """Plan, self-check and write <model_dir>/hw/. Returns the number of layers that differ."""
     wdir = model_dir / "weights"
     name = name or next(wdir.glob("*.json")).stem
@@ -532,11 +615,14 @@ def export(model_dir, name=None):
     hdir = model_dir / "hw"
     hdir.mkdir(exist_ok=True)
     (hdir / f"{name}_hw.bin").write_bytes(bytes(P.blob))
+    board = board_data(model_dir, name, P, board_sample)
+    board["root"] = Path(__file__).resolve().parents[2]
+    write_load_tcl(hdir / f"{name}_hw_load.tcl", board)
     layers_json = [dict(h) for h in P.layers]
     (hdir / f"{name}_hw.json").write_text(json.dumps(dict(model=meta["model"], spaces=SPACES, kinds=KINDS,
                                                           blob_bytes=len(P.blob), act_bytes=P.act_bytes,
                                                           layers=layers_json, jobs=P.jobs, steps=P.steps), indent=1))
-    write_c(hdir / f"{name}_hw.h", name, P, meta)
+    write_c(hdir / f"{name}_hw.h", name, P, meta, board)
     print(f"wrote {hdir}")
     return total
 
@@ -545,8 +631,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("model_dir", type=Path, help="export_tflite.py --out directory (weights/, golden/)")
     ap.add_argument("--name", help="base name (default: the only weights/*.json)")
+    ap.add_argument("--board-sample", default="grace_hopper", help="golden sample the board run checks against")
     args = ap.parse_args()
-    if export(args.model_dir, args.name):
+    if export(args.model_dir, args.name, args.board_sample):
         sys.exit(1)
 
 

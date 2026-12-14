@@ -29,6 +29,12 @@ source $params(workspace_dir)/$params(project_name)/_ide/psinit/ps7_init.tcl
 ps7_init
 ps7_post_config
 
+# Download data files into ddr (e.g. the tpu model plan: -load_tcl ../model/mobilenet_v1/hw/mobilenet_v1_hw_load.tcl)
+if {[string length $params(load_tcl)] != 0} {
+  targets -set -filter {name =~ "*A9*#0"}
+  source $params(load_tcl)
+}
+
 if {[string length $params(prepare_debug)] != 0 && [string is true $params(prepare_debug)]} {
   puts "Ready to attach GDB and flash program"
 } else {

@@ -332,7 +332,10 @@ Expected accelerator-side latency is about 61–63 ms plus CPU layers, against C
    to PB8 golden output, then an A-resident layer (layer 15), once step 1 exists. The out-of-context
    build of `tpu_core` is **done**: WNS positive at 150 MHz, 160 DSPs (LUT/FF not recorded yet).
 4. Block design changes (§6), bitstream, driver (`sw/driver/`), memory/CDMA bandwidth test on the board.
-5. Layer scheduler in `sw/app/` with CPU depthwise, mean and softmax. Full MobileNet V1 bit-exact.
+5. Layer scheduler: **written, not yet run on the board.** `software_testing/src/model_tests.cpp` walks
+   the `--hw` plan (CDMA copies, TPU jobs, CPU quantize / im2col / mean; depthwise runs on the TPU,
+   §13) and checks every layer against the golden data. The data reaches DDR over JTAG
+   (`flash_vitis -load_tcl ...`). Full MobileNet V1 bit-exact on the board is the goal of its first run.
 
 ## 13. Depthwise on the TPU (proposed v2, for review)
 
