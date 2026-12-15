@@ -408,6 +408,9 @@ Every depthwise layer fits the existing requant hardware:
 
 ### 13.2 The idea: the same tile, with K = 72
 
+Diagram: [`systolic_array_depthwise.drawio`](systolic_array_depthwise.drawio) (the array with the
+depthwise A and W paths, and the block-diagonal beat schedule).
+
 A depthwise tile is the same tile as a 1×1 conv: **8 pixels (rows) × 8 channels (columns)**. Only
 the beats change:
 
