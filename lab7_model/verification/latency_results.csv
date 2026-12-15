@@ -1,0 +1,4 @@
+mode,execution,latency_us,dma_upload_us,fpga_execute_us,dma_readback_us,other_us,tiles,channel_passes,topclass,parameter_source,measurement_note
+0,Cortex-A9 reference,919688,,,,,0,0,196,deterministic synthetic,one reported timed board run
+1,INT8 convolution + DMA / software pooling+dense,359358,30845,167987,104589,55937,244,88,196,deterministic synthetic,one reported timed board run
+2,INT8 convolution + DMA + hardware pooling/dense,272888,64950,170170,16580,21188,516,117,196,deterministic synthetic,one reported timed board run

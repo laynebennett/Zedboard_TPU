@@ -1,0 +1,19 @@
+Generated project: Lab 7 INT8-only, pool/accumulate RTL revision
+
+PASS: host-side C++17 compilation (strict -Wall -Wextra -Werror).
+PASS: full six-convolution numerical comparison to CPU reference in host emulator.
+PASS: pooled output comparison for conv2, conv4 and conv6 in host emulator.
+PASS: dense1 (2048->256), dense2 (256->200), and 200-logit equivalence in host emulator.
+PASS: static source and Verilog module reference checks.
+PENDING: new RTL testbenches on Vivado 2020.1 XSim.
+PENDING: new isolated Lab 7 bitstream full synthesis/implementation/timing.
+PENDING: revised Lab 7 FPGA board numerical validation and latency benchmarking.
+PENDING: trained model binaries, labels, and accuracy validation.
+PENDING: full inter-layer on-chip activation ping-pong buffering (not implemented).
+
+The previously reported 919.156 ms CPU / 358.161 ms DMA hardware
+results belong to an earlier physical FPGA build with synthetic data.
+They are not verification of this revised RTL.
+PASS: model exporter accepted 6 convolution + 2 dense FP32 parameter files
+      and emitted an INT8 C header; generated-file-format host test matched
+      CPU logits in both hardware emulation paths.

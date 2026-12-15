@@ -1,0 +1,4 @@
+image,fp32_topclass,fp32_confidence,int8_topclass,int8_confidence,cortex_us,dma_conv_us,dma_full_us,conv_upload_us,conv_execute_us,conv_readback_us,full_upload_us,full_execute_us,full_readback_us
+0,163,0.146,163,0.116,934023,370913,281721,30831,167987,104693,64960,170173,16586
+1,160,0.069,160,0.068,934073,370388,281728,30825,167987,104642,64958,170173,16587
+2,40,0.144,40,0.167,934083,370632,281730,30827,167987,104846,64962,170173,16588

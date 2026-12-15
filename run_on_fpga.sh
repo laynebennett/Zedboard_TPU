@@ -81,17 +81,22 @@ if [[ $fresh -eq 1 && -d "$workspace" ]]; then
 elif [[ -d "$workspace" ]] && ! cmp -s "$xsa" "$copied_xsa"; then
     step "The XSA changed since the workspace was made; recreating it"
     rm -rf "$workspace"
+elif [[ -d "$workspace" && ! "$workspace/.created" -nt "$repo/sw/vitis/create_workspace.tcl" ]]; then
+    step "The workspace settings changed (create_workspace.tcl); recreating it"
+    rm -rf "$workspace"
 fi
 if [[ ! -d "$workspace" ]]; then
     step "Creating the Vitis workspace from $(basename "$xsa") (takes a few minutes the first time)"
     "$xsct" "$repo/sw/vitis/create_workspace.tcl" -xsa_path "$xsa" -workspace_dir "$workspace" \
         || { rm -rf "$workspace"; die "creating the workspace failed (see above)"; }
+    touch "$workspace/.created"
 fi
 
 # 2. build (incremental; picks up any change in sw/app or sw/driver)
 # the build doesn't see a new model data file, so rebuild model_data.cpp when export_hw.py rewrote it
 obj="$workspace/$project/Debug/src/app/model_data.o"
-if [[ -f "$obj" && "$repo/model/mobilenet_v1/hw/mobilenet_v1_hw_data.bin" -nt "$obj" ]]; then
+if [[ -f "$obj" && ( "$repo/model/mobilenet_v1/hw/mobilenet_v1_hw_data.bin" -nt "$obj" \
+        || "$repo/model/lab7_cnn/hw/lab7_cnn_hw_data.bin" -nt "$obj" ) ]]; then
     rm -f "$obj"
 fi
 step "Building the application"

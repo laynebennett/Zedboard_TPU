@@ -1,0 +1,26 @@
+Bus,Signal / Address,Direction,Origin,Destination,Purpose
+AXI-Lite,0x44A00000+0x00,ARM→INT8,Vitis,INT8 control,"bit0=start, bit1=ReLU, bit2=2x2 max-pool, bit3=accumulate prior pass"
+AXI-Lite,0x44A00000+0x04,INT8→ARM,INT8 core,Vitis,Busy / done / error status
+AXI-Lite,0x44A00000+0x08,ARM→INT8,Vitis,INT8 core,Input height
+AXI-Lite,0x44A00000+0x0C,ARM→INT8,Vitis,INT8 core,Input width
+AXI-Lite,0x44A00000+0x10,ARM→INT8,Vitis,INT8 core,Input channels per pass
+AXI-Lite,0x44A00000+0x14,ARM→INT8,Vitis,INT8 core,Output channels per pass; maximum 16
+AXI-Lite,0x44A00000+0x18,ARM→INT8,Vitis,INT8 core,Kernel height
+AXI-Lite,0x44A00000+0x1C,ARM→INT8,Vitis,INT8 core,Kernel width
+AXI-Lite,0x44A00000+0x20,ARM→bridge,Vitis,DMA input bridge,Select input / weight / bias memory target
+AXI-Lite,0x44A00000+0x24,ARM→bridge,Vitis,DMA input bridge,Input stream word count
+AXI-Lite,0x44A00000+0x28,ARM→bridge,Vitis,DMA output bridge,Output channel count
+AXI-Lite,0x44A00000+0x2C,ARM→bridge,Vitis,DMA output bridge,Output stream word count
+AXI-Lite,0x44A00000+0x30,bridge→ARM,DMA bridge,Vitis,DMA stream status / errors
+AXI-Lite,0x44A00000+0x34,bridge→ARM,DMA bridge,Vitis,DMA signature 0x444D4131
+AXI-Lite,0x44A00000+0x38,bridge→ARM,DMA bridge,Vitis,Completed inbound word count
+AXI-Lite,0x44A00000+0x3C,bridge→ARM,DMA bridge,Vitis,Completed outbound word count
+AXI-Lite,0x44A00000+0x40,core→ARM,INT8 core,Vitis,MAC pipeline version
+AXI-Lite,0x44A00000+0x44,core→ARM,INT8 core,Vitis,Pooling/accumulate capability ID 0x504F4F4C
+AXI-Lite,0x44C00000,ARM↔DMA,Vitis,AXI DMA,DMA simple-mode MM2S/S2MM control/status
+AXI-Stream,S_AXIS_DMA_IN TDATA/TVALID/TREADY/TLAST/TKEEP,DMA→INT8,AXI DMA MM2S,DMA bridge,Input / weight / bias stream
+AXI-Stream,M_AXIS_DMA_OUT TDATA/TVALID/TREADY/TLAST/TKEEP,INT8→DMA,DMA bridge,AXI DMA S2MM,Readback stream
+AXI4,M_AXI_MM2S,DMA→DDR,AXI DMA,Zynq HP0,DDR burst read
+AXI4,M_AXI_S2MM,DMA→DDR,AXI DMA,Zynq HP0,DDR burst write
+Clock,FCLK_CLK0,PS→PL,Zynq PS,INT8 + DMA,Nominal 50 MHz programmable-logic clock
+Reset,peripheral_aresetn,PS→PL,Zynq reset controller,INT8 + DMA,Synchronous peripheral reset network

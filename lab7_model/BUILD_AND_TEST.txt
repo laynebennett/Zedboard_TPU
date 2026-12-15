@@ -1,0 +1,39 @@
+CprE 4870/5870 Lab 7 — INT8 Convolution + AXI DMA (Zynq-7020)
+
+PHYSICAL ZEDBOARD RESULTS, original course FP32 parameters quantized to INT8:
+  3 samples: CPU 2,802,180 us (mean 934.060 ms)
+  3 samples: Conv + DMA 1,111,934 us (mean 370.645 ms)
+  3 samples: Full + DMA 845,181 us (mean 281.727 ms)
+  Speedup full vs CPU: 3.315x; full vs conv DMA: 1.316x
+  3/3 FP32-vs-INT8 top-1 matches; 200/200 final logits exact vs CPU INT8 per image.
+  Top classes: 163, 160, 40. No labeled classification accuracy available.
+
+HARDWARE (Vivado 2020.1; known-good version already tested on board):
+  project/int8/ contains custom INT8 MAC, local accumulation, 2x2 pooling and DMA bridge.
+  project/scripts/auto_build.tcl       builds bitstream (new bitstream requires new XSA).
+  project/scripts/export_dma_xsa.tcl   exports platform for Vitis.
+  project/scripts/run_int8_mac2_sim.tcl
+  project/scripts/run_lab7_pool_accum_sim.tcl
+  project/scripts/run_dma_bridge_sim.tcl
+
+SOFTWARE (Vitis 2020.1):
+  software/lab7_bringup.c, software/lab7_hw.h, software/real_model_data.h
+  The embedded header includes quantized course weights and three input images.
+  Use DDR-backed linker placement for the ~0.8 MB constant model data.
+  Use the last working bitstream and XSA, or rebuild/export together.
+  Software modes: 0=ARM; 1=INT8 convolution + DMA; 2=INT8 + DMA + hardware pooling/dense.
+  A host emulation run: sh software/test_host.sh (not physical FPGA measurement).
+  Original .bin files: data/
+
+SUBMISSION:
+  report/lab7_report_TEAM_NUMBER.pdf
+  lab7_hw_TEAM_NUMBER.zip, lab7_sw_TEAM_NUMBER.zip (separate downloads)
+  Replace TEAM_NUMBER with lab partner number and fill partner names on report.
+
+STILL NEEDED FOR COMPLETE EVIDENCE:
+  1. Exact post-route resource utilization/timing report from this working bitstream.
+  2. Ground-truth labels / labeled evaluation set to calculate classification accuracy.
+  3. Team number and names.
+
+Architecture limitation: intermediate feature maps do not persist entirely on-chip
+across all layers; the current implementation performs DDR-based tiling.

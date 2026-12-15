@@ -1,0 +1,303 @@
+sdb% ^C[sumedhs@xilinx-3 cpre487-587-dnn-fram./scripts/flash_vitis
+make: Entering directory '/home/sumedhs/cpre-487-03-f26/cpre-487-587-lab5/cpre487-587-dnn-framework/workspace/mlp/Debug'
+make: 'mlp.elf' is up to date.
+make: Leaving directory '/home/sumedhs/cpre-487-03-f26/cpre-487-587-lab5/cpre487-587-dnn-framework/workspace/mlp/Debug'
+Display is :156
+Connecting to hardware server
+No hardware server running, starting a local hardware server instead
+attempting to launch hw_server
+
+****** Xilinx hw_server v2020.1
+  **** Build date : May 27 2020 at 20:33:44
+    ** Copyright 1986-2020 Xilinx, Inc. All Rights Reserved.
+
+INFO: hw_server application started
+INFO: Use Ctrl-C to exit hw_server application
+
+INFO: To connect to this hw_server instance use url: TCP:127.0.0.1:3121
+
+Flashing fpga
+INFO: [Hsi 55-2053] elapsed time for repository (/remote/Xilinx/2020.1/Vitis/2020.1/data/embeddedsw) loading 1 seconds
+Done
+Reading from UART, press Ctrl-C to stop
+8-bit dot                    got 4, want 4  PASS
+2-bit wrap                   got 2, want 2  PASS
+4-bit wrap                   got 98, want 98  PASS
+8-bit (9*9)                  got 162, want 162  PASS
+repeat 8-bit dot             got 4, want 4  PASS
+xsdb% 300-element dot              got 5, want 5  PASS
+MAC self test: ALL PASS
+[Info]: --- Building Toy Model ---
+xsdb% Opened binary file data/model/conv1_weights.bin
+xsdb% Opened binary file data/model/conv1_biases.bin
+xsdb% Opened binary file data/model/conv2_weights.bin
+xsdb% Opened binary file data/model/conv2_biases.bin
+xsdb% Opened binary file data/model/conv3_weights.bin
+xsdb% Opened binary file data/model/conv3_biases.bin
+xsdb% Opened binary file data/model/conv4_weights.bin
+xsdb% Opened binary file data/model/conv4_biases.bin
+xsdb% Opened binary file data/model/conv5_weights.bin
+xsdb% Opened binary file data/model/conv5_biases.bin
+xsdb% Opened binary file data/model/conv6_weights.bin
+xsdb% Opened binary file data/model/conv6_biases.bin
+xsdb% Opened binary file data/model/dense1_weights.bin
+xsdb% Opened binary file data/model/dense1_biases.bin
+xsdb% Opened binary file data/model/dense2_weights.bin
+xsdb% Opened binary file data/model/dense2_biases.bin
+xsdb% [Info]: --- Running Accelerated (MAC) vs Naive Layer Tests ---
+xsdb% Opened binary file data/image_0.bin
+xsdb% Timer Naive layer 0: elapsed=156.000000ms
+xsdb% Timer Accelerated layer 0: elapsed=3913.000000ms
+xsdb% Layer 0: max |accel - naive| = 0  [EXACT]   naive 156 ms, accel 3913 ms
+xsdb% Timer Naive layer 1: elapsed=1396.000000ms
+xsdb% Timer Accelerated layer 1: elapsed=35713.000000ms
+xsdb% Layer 1: max |accel - naive| = 0  [EXACT]   naive 1396 ms, accel 35713 ms
+xsdb% Timer Naive layer 2: elapsed=1.000000ms
+xsdb% Timer Accelerated layer 2: elapsed=1.000000ms
+xsdb% Layer 2: max |accel - naive| = 0  [EXACT]   naive 1 ms, accel 1 ms
+xsdb% Timer Naive layer 3: elapsed=250.000000ms
+xsdb% Timer Accelerated layer 3: elapsed=5567.000000ms
+xsdb% Layer 3: max |accel - naive| = 0  [EXACT]   naive 250 ms, accel 5567 ms
+xsdb% Timer Naive layer 4: elapsed=582.000000ms
+xsdb% Timer Accelerated layer 4: elapsed=9461.000000ms
+xsdb% Layer 4: max |accel - naive| = 0  [EXACT]   naive 582 ms, accel 9461 ms
+xsdb% Timer Naive layer 5: elapsed=0.000000ms
+xsdb% Timer Accelerated layer 5: elapsed=0.000000ms
+xsdb% Layer 5: max |accel - naive| = 0  [EXACT]   naive 0 ms, accel 0 ms
+xsdb% Timer Naive layer 6: elapsed=104.000000ms
+xsdb% Timer Accelerated layer 6: elapsed=1646.000000ms
+xsdb% Layer 6: max |accel - naive| = 0  [EXACT]   naive 104 ms, accel 1646 ms
+xsdb% Timer Naive layer 7: elapsed=207.000000ms
+xsdb% Timer Accelerated layer 7: elapsed=2113.000000ms
+xsdb% Layer 7: max |accel - naive| = 0  [EXACT]   naive 207 ms, accel 2113 ms
+xsdb% Timer Naive layer 8: elapsed=0.000000ms
+xsdb% Timer Accelerated layer 8: elapsed=0.000000ms
+xsdb% Layer 8: max |accel - naive| = 0  [EXACT]   naive 0 ms, accel 0 ms
+xsdb% Timer Naive layer 9: elapsed=63.000000ms
+xsdb% Timer Accelerated layer 9: elapsed=315.000000ms
+Layer 9: max |accel - naive| = 0  [EXACT]   naive 63 ms, accel 315 ms
+xsdb% Timer Naive layer 10: elapsed=5.000000ms
+xsdb% Timer Accelerated layer 10: elapsed=28.000000ms
+Layer 10: max |accel - naive| = 0  [EXACT]   naive 5 ms, accel 28 ms
+xsdb% Opened binary file data/image_0_data/layer_11_output.bin
+xsdb% Top-1 class: accelerated/naive = 0, fp32 reference = 163
+Element-wise Maximum Error:  (0.14119)
+Comparing Outputs (Cosine Similarity): False 10.4809%  (0.104809)
+Total: naive 2764 ms, accelerated 58757 ms, bits=8
+ACCELERATED PATH: all layers match naive exactly
+xsdb% Opened binary file data/image_0.bin
+xsdb% 
+--- Performance comparison (best of 5 runs) ---
+Mode                            Bits   Time (ms)   Speedup vs native
+--------------------------------------------------------------------
+native (fp32)                     32     2775.20              1.00x
+quantized-8b                       8     2775.19              1.00x
+tiled                              8     1423.86              1.95x
+threaded                           8     1048.09              2.65x
+avx2-simd                          8     1048.09              2.65x
+--------------------------------------------------------------------
+Fastest mode: avx2-simd at 1048.09 ms
+--------------------------------------------------------------------
+xsdb% 
+
+----- ML::runTests() COMPLETE -----
+
+
+----- STARTING FILE TRANSFER SERVER -----
+IP:      192.168.1.2
+Netmask: 255.255.255.0
+Gateway: 192.168.1.1
+MAC:     00:0A:35:00:01:02
+xsdb% Start PHY autonegotiation 
+xsdb% Waiting for PHY to complete autonegotiation.
+xsdb% autonegotiation complete 
+xsdb% link speed for phy address 0: 1000
+xsdb% HTTP file server started!
+xsdb% ^C[sumedhs@xilinx-3 cpre487-587-dnn-framework]$ ./scripts/flash_vitis
+make: Entering directory '/home/sumedhs/cpre-487-03-f26/cpre-487-587-lab5/cpre487-587-dnn-framework/workspace/mlp/Debug'
+make: 'mlp.elf' is up to date.
+make: Leaving directory '/home/sumedhs/cpre-487-03-f26/cpre-487-587-lab5/cpre487-587-dnn-framework/workspace/mlp/Debug'
+Display is :147
+Connecting to hardware server
+Flashing fpga
+INFO: [Hsi 55-2053] elapsed time for repository (/remote/Xilinx/2020.1/Vitis/2020.1/data/embeddedsw) loading 1 seconds
+Done
+Reading from UART, press Ctrl-C to stop
+8-bit dot                    got 4, want 4  PASS
+2-bit wrap                   got 2, want 2  PASS
+4-bit wrap                   got 98, want 98  PASS
+8-bit (9*9)                  got 162, want 162  PASS
+repeat 8-bit dot             got 4, want 4  PASS
+xsdb% 300-element dot              got 5, want 5  PASS
+MAC self test: ALL PASS
+[Info]: --- Building Toy Model ---
+xsdb% Opened binary file data/model/conv1_weights.bin
+xsdb% Opened binary file data/model/conv1_biases.bin
+xsdb% Opened binary file data/model/conv2_weights.bin
+xsdb% Opened binary file data/model/conv2_biases.bin
+xsdb% Opened binary file data/model/conv3_weights.bin
+xsdb% Opened binary file data/model/conv3_biases.bin
+xsdb% Opened binary file data/model/conv4_weights.bin
+xsdb% Opened binary file data/model/conv4_biases.bin
+xsdb% Opened binary file data/model/conv5_weights.bin
+xsdb% Opened binary file data/model/conv5_biases.bin
+xsdb% Opened binary file data/model/conv6_weights.bin
+xsdb% Opened binary file data/model/conv6_biases.bin
+xsdb% Opened binary file data/model/dense1_weights.bin
+xsdb% Opened binary file data/model/dense1_biases.bin
+xsdb% Opened binary file data/model/dense2_weights.bin
+xsdb% Opened binary file data/model/dense2_biases.bin
+xsdb% [Info]: --- Running Accelerated (MAC) vs Naive Layer Tests ---
+xsdb% Opened binary file data/image_0.bin
+xsdb% Timer Naive layer 0: elapsed=156.000000ms
+xsdb% Timer Accelerated layer 0: elapsed=3913.000000ms
+xsdb% Layer 0: max |accel - naive| = 0  [EXACT]   naive 156 ms, accel 3913 ms
+xsdb% Timer Naive layer 1: elapsed=1395.000000ms
+xsdb% Timer Accelerated layer 1: elapsed=35713.000000ms
+xsdb% Layer 1: max |accel - naive| = 0  [EXACT]   naive 1395 ms, accel 35713 ms
+xsdb% Timer Naive layer 2: elapsed=1.000000ms
+xsdb% Timer Accelerated layer 2: elapsed=1.000000ms
+xsdb% Layer 2: max |accel - naive| = 0  [EXACT]   naive 1 ms, accel 1 ms
+xsdb% Timer Naive layer 3: elapsed=250.000000ms
+xsdb% Timer Accelerated layer 3: elapsed=5567.000000ms
+xsdb% Layer 3: max |accel - naive| = 0  [EXACT]   naive 250 ms, accel 5567 ms
+xsdb% Timer Naive layer 4: elapsed=582.000000ms
+xsdb% Timer Accelerated layer 4: elapsed=9461.000000ms
+xsdb% Layer 4: max |accel - naive| = 0  [EXACT]   naive 582 ms, accel 9461 ms
+xsdb% Timer Naive layer 5: elapsed=0.000000ms
+xsdb% Timer Accelerated layer 5: elapsed=0.000000ms
+xsdb% Layer 5: max |accel - naive| = 0  [EXACT]   naive 0 ms, accel 0 ms
+xsdb% Timer Naive layer 6: elapsed=104.000000ms
+xsdb% Timer Accelerated layer 6: elapsed=1646.000000ms
+xsdb% Layer 6: max |accel - naive| = 0  [EXACT]   naive 104 ms, accel 1646 ms
+xsdb% Timer Naive layer 7: elapsed=207.000000ms
+xsdb% Timer Accelerated layer 7: elapsed=2113.000000ms
+xsdb% Layer 7: max |accel - naive| = 0  [EXACT]   naive 207 ms, accel 2113 ms
+xsdb% Timer Naive layer 8: elapsed=0.000000ms
+xsdb% Timer Accelerated layer 8: elapsed=0.000000ms
+xsdb% Layer 8: max |accel - naive| = 0  [EXACT]   naive 0 ms, accel 0 ms
+xsdb% Timer Naive layer 9: elapsed=63.000000ms
+xsdb% Timer Accelerated layer 9: elapsed=315.000000ms
+Layer 9: max |accel - naive| = 0  [EXACT]   naive 63 ms, accel 315 ms
+xsdb% Timer Naive layer 10: elapsed=5.000000ms
+xsdb% Timer Accelerated layer 10: elapsed=28.000000ms
+Layer 10: max |accel - naive| = 0  [EXACT]   naive 5 ms, accel 28 ms
+xsdb% Opened binary file data/image_0_data/layer_11_output.bin
+xsdb% Top-1 class: accelerated/naive = 0, fp32 reference = 163
+Element-wise Maximum Error:  (0.14119)
+Comparing Outputs (Cosine Similarity): False 10.4809%  (0.104809)
+Total: naive 2763 ms, accelerated 58757 ms, bits=8
+ACCELERATED PATH: all layers match naive exactly
+xsdb% Opened binary file data/image_0.bin
+xsdb% 
+--- Performance comparison (best of 5 runs) ---
+Mode                            Bits   Time (ms)   Speedup vs native
+--------------------------------------------------------------------
+native (fp32)                     32     2775.27              1.00x
+quantized-8b                       8     2775.31              1.00x
+tiled                              8     1423.87              1.95x
+threaded                           8     1047.99              2.65x
+avx2-simd                          8     1048.01              2.65x
+--------------------------------------------------------------------
+Fastest mode: threaded at 1047.99 ms
+--------------------------------------------------------------------
+xsdb% 
+
+----- ML::runTests() COMPLETE -----
+
+
+----- STARTING FILE TRANSFER SERVER -----
+IP:      192.168.1.2
+Netmask: 255.255.255.0
+Gateway: 192.168.1.1
+MAC:     00:0A:35:00:01:02
+xsdb% Start PHY autonegotiation 
+xsdb% Waiting for PHY to complete autonegotiation.
+xsdb% autonegotiation complete 
+xsdb% link speed for phy address 0: 1000
+xsdb% HTTP file server started!
+xsdb% 
+INFO: [Hsi 55-2053] elapsed time for repository (/remote/Xilinx/2020.1/Vitis/2020.1/data/embeddedsw) loading 0 seconds
+Done
+Reading from UART, press Ctrl-C to stop
+8-bit dot                    got 4, want 4  PASS
+2-bit wrap                   got 2, want 2  PASS
+4-bit wrap                   got 98, want 98  PASS
+8-bit (9*9)                  got 162, want 162  PASS
+repeat 8-bit dot             got 4, want 4  PASS
+xsdb% 300-element dot              got 5, want 5  PASS
+MAC self test: ALL PASS
+[Info]: --- Building Toy Model ---
+xsdb% Opened binary file data/model/conv1_weights.bin
+xsdb% Opened binary file data/model/conv1_biases.bin
+xsdb% Opened binary file data/model/conv2_weights.bin
+xsdb% Opened binary file data/model/conv2_biases.bin
+xsdb% Opened binary file data/model/conv3_weights.bin
+xsdb% Opened binary file data/model/conv3_biases.bin
+xsdb% Opened binary file data/model/conv4_weights.bin
+xsdb% Opened binary file data/model/conv4_biases.bin
+xsdb% Opened binary file data/model/conv5_weights.bin
+xsdb% Opened binary file data/model/conv5_biases.bin
+xsdb% Opened binary file data/model/conv6_weights.bin
+xsdb% Opened binary file data/model/conv6_biases.bin
+xsdb% Opened binary file data/model/dense1_weights.bin
+xsdb% Opened binary file data/model/dense1_biases.bin
+xsdb% Opened binary file data/model/dense2_weights.bin
+xsdb% Opened binary file data/model/dense2_biases.bin
+xsdb% [Info]: --- Running Accelerated (MAC) vs Naive Layer Tests ---
+xsdb% Opened binary file data/image_0.bin
+xsdb% Timer Naive layer 0: elapsed=156.000000ms
+xsdb% Timer Accelerated layer 0: elapsed=3913.000000ms
+xsdb% Layer 0: max |accel - naive| = 0  [EXACT]   naive 156 ms, accel 3913 ms
+xsdb% Timer Naive layer 1: elapsed=1396.000000ms
+xsdb% Timer Accelerated layer 1: elapsed=35713.000000ms
+xsdb% Layer 1: max |accel - naive| = 0  [EXACT]   naive 1396 ms, accel 35713 ms
+xsdb% Timer Naive layer 2: elapsed=1.000000ms
+xsdb% Timer Accelerated layer 2: elapsed=1.000000ms
+xsdb% Layer 2: max |accel - naive| = 0  [EXACT]   naive 1 ms, accel 1 ms
+xsdb% Timer Naive layer 3: elapsed=250.000000ms
+xsdb% Timer Accelerated layer 3: elapsed=5567.000000ms
+xsdb% Layer 3: max |accel - naive| = 0  [EXACT]   naive 250 ms, accel 5567 ms
+xsdb% Timer Naive layer 4: elapsed=582.000000ms
+xsdb% Timer Accelerated layer 4: elapsed=9461.000000ms
+xsdb% Layer 4: max |accel - naive| = 0  [EXACT]   naive 582 ms, accel 9461 ms
+xsdb% Timer Naive layer 5: elapsed=0.000000ms
+xsdb% Timer Accelerated layer 5: elapsed=0.000000ms
+xsdb% Layer 5: max |accel - naive| = 0  [EXACT]   naive 0 ms, accel 0 ms
+xsdb% Timer Naive layer 6: elapsed=104.000000ms
+xsdb% Timer Accelerated layer 6: elapsed=1646.000000ms
+xsdb% Layer 6: max |accel - naive| = 0  [EXACT]   naive 104 ms, accel 1646 ms
+xsdb% Timer Naive layer 7: elapsed=207.000000ms
+xsdb% Timer Accelerated layer 7: elapsed=2113.000000ms
+xsdb% Layer 7: max |accel - naive| = 0  [EXACT]   naive 207 ms, accel 2113 ms
+xsdb% Timer Naive layer 8: elapsed=0.000000ms
+xsdb% Timer Accelerated layer 8: elapsed=0.000000ms
+xsdb% Layer 8: max |accel - naive| = 0  [EXACT]   naive 0 ms, accel 0 ms
+xsdb% Timer Naive layer 9: elapsed=63.000000ms
+xsdb% Timer Accelerated layer 9: elapsed=315.000000ms
+Layer 9: max |accel - naive| = 0  [EXACT]   naive 63 ms, accel 315 ms
+xsdb% Timer Naive layer 10: elapsed=5.000000ms
+xsdb% Timer Accelerated layer 10: elapsed=28.000000ms
+Layer 10: max |accel - naive| = 0  [EXACT]   naive 5 ms, accel 28 ms
+xsdb% Opened binary file data/image_0_data/layer_11_output.bin
+xsdb% Top-1 class: accelerated/naive = 0, fp32 reference = 163
+Element-wise Maximum Error:  (0.14119)
+Comparing Outputs (Cosine Similarity): False 10.4809%  (0.104809)
+Total: naive 2764 ms, accelerated 58757 ms, bits=8
+ACCELERATED PATH: all layers match naive exactly
+xsdb% Opened binary file data/image_0.bin
+xsdb% 
+--- Performance comparison (best of 5 runs) ---
+Mode                            Bits   Time (ms)   Speedup vs native
+--------------------------------------------------------------------
+native (fp32)                     32     2775.06              1.00x
+quantized-8b                       8     2775.12              1.00x
+tiled                              8     1423.90              1.95x
+threaded                           8     1048.04              2.65x
+avx2-simd                          8     1048.04              2.65x
+--------------------------------------------------------------------
+Fastest mode: avx2-simd at 1048.04 ms
+--------------------------------------------------------------------
+
+
+

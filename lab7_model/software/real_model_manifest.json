@@ -1,0 +1,124 @@
+{
+  "format": "signed INT8 weights and activations, INT32 accumulators",
+  "layer_weight_layout": "kernel_y, kernel_x, input_channel, output_channel",
+  "model_sources": [
+    {
+      "name": "conv1_weights.bin",
+      "bytes": 9600,
+      "sha256": "6706180db494d22eea8059f61244cc75eede0a10a6a66dc6eeb7c2501d8a2e3d"
+    },
+    {
+      "name": "conv1_biases.bin",
+      "bytes": 128,
+      "sha256": "8a85ef7bc05ffa3903153a60863e938de253d5bfee625e72f542093c390e3de5"
+    },
+    {
+      "name": "conv2_weights.bin",
+      "bytes": 102400,
+      "sha256": "673d7ae6a25b5f1728f5b82ed3fbe188a4704933f18045a222b62fc020584829"
+    },
+    {
+      "name": "conv2_biases.bin",
+      "bytes": 128,
+      "sha256": "22b0cf2e1a5f28de542e6d597f3d792501c01155bb62e646c92925f9e9ab72ce"
+    },
+    {
+      "name": "conv3_weights.bin",
+      "bytes": 73728,
+      "sha256": "5810d2b934f2520add8ed5f80c8c1449058c82e1bae06e5ae0ac5ebb793c1242"
+    },
+    {
+      "name": "conv3_biases.bin",
+      "bytes": 256,
+      "sha256": "44065a8298d6b400d1870e7b0d538171c6b615ece54ed4be730786c4cc7bd2c5"
+    },
+    {
+      "name": "conv4_weights.bin",
+      "bytes": 147456,
+      "sha256": "6c24608e52ae6abb296407af33227d304855d5e9fab05b97199fc9a2480ccdb3"
+    },
+    {
+      "name": "conv4_biases.bin",
+      "bytes": 256,
+      "sha256": "0c2cf0476f4d9f253d17f9df94ac080839a873967af8601aac304cb54e2a260b"
+    },
+    {
+      "name": "conv5_weights.bin",
+      "bytes": 147456,
+      "sha256": "1e1612ddd019c58cc05c40f437bc3d7b171ffca2bd523c62932a5d5bea178ebd"
+    },
+    {
+      "name": "conv5_biases.bin",
+      "bytes": 256,
+      "sha256": "d8a8ff907f04ede8226da5327affe30af9c211b431ebe1c4c5e8a57786780152"
+    },
+    {
+      "name": "conv6_weights.bin",
+      "bytes": 294912,
+      "sha256": "d5da9b782a025043af1a88b22b9e1df6366dedc21f526d69c607e7c09a207922"
+    },
+    {
+      "name": "conv6_biases.bin",
+      "bytes": 512,
+      "sha256": "10d9541521e09bbe0cca6f46108970ee0580b168a100f003e316c46f921c05e4"
+    },
+    {
+      "name": "dense1_weights.bin",
+      "bytes": 2097152,
+      "sha256": "a13c8c5e4bc4772c0a72cc0f8c5209772f25fa4da8fbf4aebb9c573ca2a72d6c"
+    },
+    {
+      "name": "dense1_biases.bin",
+      "bytes": 1024,
+      "sha256": "abf5364486c11615ffc8e7ef72506454194686e36d487dfd7a18f522a25ed437"
+    },
+    {
+      "name": "dense2_weights.bin",
+      "bytes": 204800,
+      "sha256": "b797a36a467e79c538ce6a4395330af54a0a3fd531c6d2c30bd6888af4fa4d51"
+    },
+    {
+      "name": "dense2_biases.bin",
+      "bytes": 800,
+      "sha256": "460a44114188623d8c3c17ec30905f0ab5324f0375aa01cc1ae5fd9a0d963411"
+    }
+  ],
+  "images": [
+    {
+      "name": "image_0.bin",
+      "bytes": 49152,
+      "sha256": "cc821d0ad7b74c242e0e30e8d41ac2fe2fcc0dc94589f5f36d9920642cde7cdd"
+    },
+    {
+      "name": "image_1.bin",
+      "bytes": 49152,
+      "sha256": "20f85ae5010ad963541b3c893da4f53c0da31e253f2ac363ada458e7fc0d8925"
+    },
+    {
+      "name": "image_2.bin",
+      "bytes": 49152,
+      "sha256": "73d119c52d60229749ffc0cd1c3a9a826cadd4502ae1e4c465a5ed2c2c523d69"
+    }
+  ],
+  "reference_probabilities": [
+    {
+      "name": "layer_11_output.bin",
+      "sha256": "a121e34de9cf04b017e23fe7d0579d58e9cd8288c7ea94995e953fc4528ebd6b",
+      "top_class": 163,
+      "top_probability": 0.14618957042694092
+    },
+    {
+      "name": "layer_11_output.bin",
+      "sha256": "a15137654fc516a38382b63ddf5c7765f26a491c41b5c41bc0de4dec166e249f",
+      "top_class": 160,
+      "top_probability": 0.06861001253128052
+    },
+    {
+      "name": "layer_11_output.bin",
+      "sha256": "a98a7c21c311950997f72486dbe2e41420cfde9ec30dafb81038979c05f69afc",
+      "top_class": 40,
+      "top_probability": 0.14382308721542358
+    }
+  ],
+  "note": "Model uses pre-existing layer quantization parameters, not calibration on the supplied three images."
+}

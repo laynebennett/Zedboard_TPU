@@ -1,0 +1,22 @@
+digraph system {
+ graph [rankdir=TB, pad=0.3, nodesep=0.48, ranksep=0.7, bgcolor="white", fontname="Helvetica", labelloc=t, label="CprE 4870 Lab 7 | INT8 DMA Accelerator", fontsize=17];
+ node [fontname="Helvetica", shape=box, style="rounded,filled", fillcolor="#ecf4fc", color="#52728c", fontsize=10];
+ edge [color="#55758a", fontname="Helvetica", fontsize=9];
+ cpu [label="Zynq Cortex-A9\nnetwork control and quantization"];
+ ddr [label="PS DDR3\ninput image, quantized weights, tiled activations", fillcolor="#e6f5e6"];
+ cross [label="AXI-Lite Crossbar\n2 address targets"];
+ regs [label="INT8 control + DMA bridge registers\n0x44A00000"];
+ dmareg [label="AXI DMA control\n0x44C00000"];
+ hp [label="Zynq HP0 AXI / SmartConnect"];
+ dma [label="AXI DMA\nMM2S / S2MM", fillcolor="#fdf4db"];
+ bridge [label="AXI-Stream / local RAM bridge"];
+ core [label="Pipelined 16-lane INT8 compute\nconvolution and dense", fillcolor="#fdf4db"];
+ sums [label="On-chip partial sums\noptional 2×2 max-pooling", fillcolor="#e6f5e6"];
+ cpu -> cross [label="GP0"];
+ cpu -> ddr [dir=both];
+ cross -> regs; cross -> dmareg;
+ ddr -> hp [dir=both]; hp -> dma [dir=both];
+ dmareg -> dma; dma -> bridge [dir=both];
+ regs -> core; bridge -> core [dir=both];
+ core -> sums; sums -> bridge [dir=both];
+}

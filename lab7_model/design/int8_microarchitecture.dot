@@ -1,0 +1,25 @@
+digraph micro {
+ graph [rankdir=LR, pad=0.3, nodesep=0.42, ranksep=0.7, bgcolor="white", fontname="Helvetica", labelloc=t, label="Lab 7 | INT8 convolution, fused pooling, and dense compute", fontsize=17];
+ node [fontname="Helvetica", shape=box, style="rounded,filled", fillcolor="#ecf4fc", color="#52728c", fontsize=10];
+ edge [color="#55758a", fontname="Helvetica", fontsize=9];
+ dma [label="AXI DMA\n32-bit streams", fillcolor="#fdf4db"];
+ bridge [label="DMA bridge\ninput / weights / biases\noutput readback"];
+ input [label="Input RAM\n4096 × 8-bit", fillcolor="#e6f5e6"];
+ weight [label="16 weight RAMs\n144 × 8-bit / lane", fillcolor="#e6f5e6"];
+ bias [label="Bias registers\n16 × 32-bit"];
+ counter [label="Tap / pixel counters\n1-cycle lookahead"];
+ mac [label="16 parallel signed INT8 MACs\n32-bit sums", fillcolor="#fdf4db"];
+ accum [label="On-chip partial-sum retention\n16 × 1024 × 32-bit", fillcolor="#e6f5e6"];
+ pool [label="Optional 2 × 2 max pool\nReLU + in-place write", fillcolor="#fdf4db"];
+ output [label="Pooled / full-resolution result\nDMA readback", fillcolor="#e6f5e6"];
+ ctrl [label="AXI-Lite: dimensions,\nstart, accumulate, pool"];
+ dma -> bridge [dir=both];
+ bridge -> input; bridge -> weight; bridge -> bias;
+ ctrl -> counter; ctrl -> pool;
+ counter -> input; counter -> weight;
+ input -> mac; weight -> mac; bias -> mac;
+ mac -> accum; accum -> pool [label="pool-enabled layers"];
+ accum -> output [label="other layers"];
+ pool -> output;
+ output -> bridge [constraint=false];
+}

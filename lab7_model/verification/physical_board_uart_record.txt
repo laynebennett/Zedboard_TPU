@@ -1,0 +1,1 @@
+For the real-parameter run, see physical_board_uart_real_model.txt. Earlier synthetic-parameter run: physical_board_uart_synthetic.txt.

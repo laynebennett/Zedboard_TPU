@@ -1,0 +1,32 @@
+HOST EMULATION ONLY - not a Vivado RTL or physical FPGA timing result.
+
+
+=== LAB7 ZEDBOARD INT8 DMA INFERENCE ===
+64x64x3, six convolutions, three pools, two dense layers
+Parameters: deterministic test fixtures
+[PASS] CONV1 115200/115200 values mode=1
+[PASS] CONV2 100352/100352 values mode=1
+[PASS] CONV3 43264/43264 values mode=1
+[PASS] CONV4 36864/36864 values mode=1
+[PASS] CONV5 6400/6400 values mode=1
+[PASS] CONV6 8192/8192 values mode=1
+[PASS] INT8_DMA_PRECHECK 200/200 logits identical
+[PASS] CONV1 115200/115200 values mode=2
+[PASS] CONV2 25088/25088 values mode=2 fused maxpool
+[PASS] CONV3 43264/43264 values mode=2
+[PASS] CONV4 9216/9216 values mode=2 fused maxpool
+[PASS] CONV5 6400/6400 values mode=2
+[PASS] CONV6 2048/2048 values mode=2 fused maxpool
+[PASS] INT8_DMA_FULL_PRECHECK 200/200 logits identical
+[PASS] Available convolution paths match Cortex-A9 reference.
+[RESULT] mode=0 time=93921 us tiles=0 channel_passes=0 topclass=196
+  softmax topclass probability=0.013
+[PASS] INT8_DMA_CONV 200/200 logits identical
+[RESULT] mode=1 time=193208 us tiles=244 channel_passes=88 topclass=196
+  softmax topclass probability=0.013
+  upload=1421 us execute=125 us readback=6811 us
+[PASS] INT8_DMA_FULL 200/200 logits identical
+[RESULT] mode=2 time=160710 us tiles=516 channel_passes=117 topclass=196
+  softmax topclass probability=0.013
+  upload=1193 us execute=270 us readback=879 us
+RESULT: PASS Cortex-A9 / INT8 DMA / full FPGA pooling+dense; checksum=00005cd7

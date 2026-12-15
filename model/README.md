@@ -9,6 +9,7 @@
 | `test_images/grace_hopper.bmp` | the test image (from google-coral/test_data); expected top-1 is 653, "military uniform" |
 | `scripts/export_tflite.py` | exports `weights/` and `golden/` from the `.tflite`, checked bit-exact against TFLite; `--hw` also runs `export_hw.py` |
 | `scripts/export_hw.py` | turns the weights and golden data into the TPU plan in `hw/`, checked bit-exact in NumPy |
+| `scripts/export_lab7.py` | the lab 7 CNN for the TPU: quantizes `lab7_model/data/` exactly as lab 7 did (checked against lab 7's arrays), turns its float requant into the TPU's fixed-point one, checks all 3 images keep lab 7's top-1 class, and writes `lab7_cnn/hw/` (weights in FB8, P_BUF entries, images, golden outputs of every layer) |
 | `scripts/make_image_set.py` | makes `TPU_SET.BIN`, the benchmark's 1000 Imagenette photos with TFLite's expected outputs and true classes, for the SD card (written to the git-ignored `datasets/`; see the root README) |
 | `scripts/inspect_tflite.py`, `scripts/array_sweep.py` | print the model's layers and MACs; estimate cycles for other array sizes |
 

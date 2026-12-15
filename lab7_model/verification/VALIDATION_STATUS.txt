@@ -1,0 +1,25 @@
+Lab 7 evidence status - 12 November 2026
+
+PHYSICAL BOARD, REAL COURSE MODEL DATA (provided by user):
+* Three real input images, FP32 source weights/biases quantized to INT8.
+* All six convolution layers pass exact CPU INT8 reference comparisons in both DMA paths.
+* Three 2x2 max-pool stages and both dense stages run on the full FPGA path.
+* For each image: 200/200 final logits identical across CPU INT8, conv+DMA, full+DMA.
+* Top-1 predictions equal FP32 course reference on all three samples: 163, 160, 40.
+* Total time (three images), as reported by UART: CPU 2,802,180 us; DMA conv 1,111,934 us; full 845,181 us.
+* Mean latency: CPU 934.060 ms; conv DMA 370.645 ms; full DMA 281.727 ms.
+* Mean full-vs-CPU speedup: 3.315x; full-vs-conv speedup 1.316x.
+* Individual UART times sum to 1-2 us less than reported cumulative totals (timer-print rounding).
+
+PREVIOUS SYNTHETIC BOARD RUN:
+* CPU 919.688 ms, DMA conv 359.358 ms, full DMA 272.888 ms.
+* See physical_board_uart_synthetic.txt.
+
+NOT ESTABLISHED:
+* No ground-truth labels were supplied. 3/3 top-1 agreement with FP32 is NOT classification accuracy.
+* Quantization fidelity on a representative labeled dataset is not measured.
+* Post-route implementation/timing/utilization reports matching the last working bitstream were not supplied.
+* No direct energy/power measurement or many-run timing variance.
+* Layer-to-layer full on-chip activation ping-pong is still incomplete; DDR tiling remains.
+
+Host functional tests are emulation and are not used as board timing evidence.

@@ -7,7 +7,7 @@
 CXX      ?= g++
 CXXFLAGS ?= -O3
 CXXFLAGS += -Wall -Werror -pedantic -std=c++11
-INC      = -Iapp -Idriver -I../model/mobilenet_v1/hw
+INC      = -Iapp -Idriver -I../model/mobilenet_v1/hw -I../model/lab7_cnn/hw
 
 BDIR = build
 SRCS = $(wildcard app/*.cpp)

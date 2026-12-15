@@ -32,13 +32,17 @@ That one script:
    test image and expected outputs built in (about 10 MB), so this takes a minute or so
 4. runs it and prints its output until it reports a result
 
-**3. Read the result.** The output has two parts:
+**3. Read the result.** The output has three parts:
 - **TPU tests:** 13 test jobs (1×1 and depthwise convolutions) run on the TPU, every output byte
   compared with the simulation's expected values, plus register, error and reset checks. Ends with
   `ALL TPU TESTS PASSED`.
 - **MobileNet V1:** the whole network on the Grace Hopper test image, one line per layer with its
   TPU jobs, TPU clocks, time and `ok` when it matches TFLite. Then the top-5 classes (top-1 should
   be **653, military uniform**) and the total time.
+- **Lab 7 CNN:** the course's 64×64 CNN from lab 7 on its 3 images, with its six convolutions and
+  first dense layer on the TPU. Each image is checked layer by layer, and its top-1 class must match
+  lab 7's (163, 160, 40). Then the average time per inference and per layer. With `--runs N` it
+  runs N inferences through the 3 images for a steadier average.
 
 The last line is `RESULT: PASS` (or `RESULT: FAIL`), and the script exits with 0 when everything
 passed. The full output is saved in `sw/workspace/last_run.log`.
@@ -117,7 +121,8 @@ everything).
 | [`run_on_fpga.sh`](run_on_fpga.sh) | the one script above |
 | [`hw/`](hw/README.md) | the accelerator in VHDL (`rtl/`), its testbenches (`tb/`) and the finished hardware (`vivado/tpu_accelerator.xsa`) |
 | [`sw/`](sw/README.md) | the program that runs on the ZedBoard's ARM core: driver (`driver/`), tests and MobileNet runner (`app/`), Vitis scripts (`vitis/`), PC build (`Makefile`) |
-| [`model/`](model/README.md) | MobileNet V1: the TFLite model, the exported weights, TFLite's per-layer outputs (golden data) and the TPU plan (`mobilenet_v1/hw/`), plus the Python scripts that make them |
+| [`model/`](model/README.md) | MobileNet V1: the TFLite model, the exported weights, TFLite's per-layer outputs (golden data) and the TPU plan (`mobilenet_v1/hw/`); the lab 7 CNN's TPU data (`lab7_cnn/hw/`); the Python scripts that make them |
+| `lab7_model/` | lab 7's CNN as handed in: the course's FP32 model and images (`data/`), its software, hardware and results; `model/scripts/export_lab7.py` reads it |
 | [`docs/`](docs/README.md) | design documents; [`docs/architecture/tpu_architecture.md`](docs/architecture/tpu_architecture.md) is the main one (register map, data layouts, measured results) |
 | [`animations/`](animations/README.md) | Manim videos of how the systolic array computes a 1×1 and a depthwise layer |
 | [`PROJECT_PLAN.md`](PROJECT_PLAN.md) | the project plan and progress |
@@ -141,6 +146,7 @@ Measured on the board: 138.1 ms per image, of which the TPU is busy for 80.2 ms 
   [`hw/README.md`](hw/README.md)).
 - **Model data:** `model/scripts/export_tflite.py --hw` regenerates the weights, golden data and TPU
   plan (needs Python with TensorFlow; see [`model/README.md`](model/README.md)).
+  `model/scripts/export_lab7.py` does the same for the lab 7 CNN (needs only NumPy).
 - **Hardware:** the block design is described in `docs/architecture/tpu_architecture.md` §6, and
   `hw/rtl/top/tpu_core.vhd` is added to it as a module reference. Export the hardware with the
   bitstream included, then run `./run_on_fpga.sh --xsa <new xsa>`.

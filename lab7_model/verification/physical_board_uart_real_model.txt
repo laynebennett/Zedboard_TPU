@@ -1,0 +1,41 @@
+Condensed transcription of user-provided UART output, 12 Nov 2026. This file is NOT a raw instrument capture.
+
+=== LAB7 ACTUAL MODEL DATA: FPGA INT8 DMA VALIDATION ===
+64x64x3, six convolutions, three pools, two dense layers
+Parameters: FP32 course model quantized to INT8
+[HW] INT8 MAC=pipelined DMA active, fused pool/accumulate=yes
+
+image_0:
+[FP32 reference] class=163 probability=0.146
+[PASS] all six convolutions in both hardware modes; mode 2 fused pools pass
+[PASS] INT8_DMA_PRECHECK 200/200 logits identical
+[PASS] INT8_DMA_FULL_PRECHECK 200/200 logits identical
+[RESULT] mode=0 time=934023 us class=163 confidence=0.116
+[RESULT] mode=1 time=370913 us class=163; upload=30831 execute=167987 readback=104693 us
+[RESULT] mode=2 time=281721 us class=163; upload=64960 execute=170173 readback=16586 us
+[MATCH] original FP32 class=163
+
+image_1:
+[FP32 reference] class=160 probability=0.069
+[PASS] all six convolutions in both hardware modes; mode 2 fused pools pass
+[PASS] INT8_DMA_PRECHECK 200/200 logits identical
+[PASS] INT8_DMA_FULL_PRECHECK 200/200 logits identical
+[RESULT] mode=0 time=934073 us class=160 confidence=0.068
+[RESULT] mode=1 time=370388 us class=160; upload=30825 execute=167987 readback=104642 us
+[RESULT] mode=2 time=281728 us class=160; upload=64958 execute=170173 readback=16587 us
+[MATCH] original FP32 class=160
+
+image_2:
+[FP32 reference] class=40 probability=0.144
+[PASS] all six convolutions in both hardware modes; mode 2 fused pools pass
+[PASS] INT8_DMA_PRECHECK 200/200 logits identical
+[PASS] INT8_DMA_FULL_PRECHECK 200/200 logits identical
+[RESULT] mode=0 time=934083 us class=40 confidence=0.167
+[RESULT] mode=1 time=370632 us class=40; upload=30827 execute=167987 readback=104846 us
+[RESULT] mode=2 time=281730 us class=40; upload=64962 execute=170173 readback=16588 us
+[MATCH] original FP32 class=40
+
+[SUMMARY] image_count=3 CPU/FPGA numerical equivalence=PASS
+[SUMMARY] cumulative CPU=2802180 us DMA conv=1111934 us DMA full=845181 us
+[SUMMARY] FP32-to-INT8 top-1 prediction agreement=3/3 (NOT classification accuracy)
+RESULT: PASS; checksum=000128CE

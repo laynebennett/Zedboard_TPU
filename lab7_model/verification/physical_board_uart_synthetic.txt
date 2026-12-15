@@ -1,0 +1,32 @@
+Transcription of user-supplied physical ZedBoard UART output; original hardware log not attached as a separate file.
+
+=== LAB7 ZEDBOARD INT8 DMA INFERENCE ===
+64x64x3, six convolutions, three pools, two dense layers
+Parameters: deterministic test fixtures
+[HW] INT8 MAC=pipelined DMA active, fused pool/accumulate=yes
+[PASS] CONV1 115200/115200 values mode=1
+[PASS] CONV2 100352/100352 values mode=1
+[PASS] CONV3 43264/43264 values mode=1
+[PASS] CONV4 36864/36864 values mode=1
+[PASS] CONV5 6400/6400 values mode=1
+[PASS] CONV6 8192/8192 values mode=1
+[PASS] INT8_DMA_PRECHECK 200/200 logits identical
+[PASS] CONV1 115200/115200 values mode=2
+[PASS] CONV2 25088/25088 values mode=2 fused maxpool
+[PASS] CONV3 43264/43264 values mode=2
+[PASS] CONV4 9216/9216 values mode=2 fused maxpool
+[PASS] CONV5 6400/6400 values mode=2
+[PASS] CONV6 2048/2048 values mode=2 fused maxpool
+[PASS] INT8_DMA_FULL_PRECHECK 200/200 logits identical
+[PASS] Available convolution paths match Cortex-A9 reference.
+[RESULT] mode=0 time=919688 us tiles=0 channel_passes=0 topclass=196
+  softmax topclass probability=0.013
+[PASS] INT8_DMA_CONV 200/200 logits identical
+[RESULT] mode=1 time=359358 us tiles=244 channel_passes=88 topclass=196
+  softmax topclass probability=0.013
+  upload=30845 us execute=167987 us readback=104589 us
+[PASS] INT8_DMA_FULL 200/200 logits identical
+[RESULT] mode=2 time=272888 us tiles=516 channel_passes=117 topclass=196
+  softmax topclass probability=0.013
+  upload=64950 us execute=170170 us readback=16580 us
+RESULT: PASS Cortex-A9 / INT8 DMA / full FPGA pooling+dense; checksum=00005CD7

@@ -8,6 +8,7 @@
 | `app/model_tests.cpp` | MobileNet V1: walks the plan in `model/mobilenet_v1/hw/mobilenet_v1_hw.h` and checks every layer against TFLite |
 | `app/tpu_ref.cpp` | bit-exact software model of a TPU job (used on the PC, and as the ARM timing baseline) |
 | `app/tpu_driver.cpp` | compiles `driver/tpu.c` into the board build (empty on the PC) |
+| `app/lab7_tests.cpp` | the lab 7 CNN: builds each layer's im2col words on the CPU, runs the six convolutions and dense 1 as TPU jobs (from `model/lab7_cnn/hw/lab7_cnn_hw.h`), does the max pools and dense 2 on the CPU, and checks every layer and the top-1 class |
 | `app/image_set.cpp` | reads the benchmark's photo set, `TPU_SET.BIN`: from the SD card through FatFs (xilffs) on the board, from a file on the PC |
 | `app/model_data.cpp` | embeds `model/mobilenet_v1/hw/mobilenet_v1_hw_data.bin` in the board build (empty on the PC) |
 | `vitis/create_workspace.tcl` | creates the Vitis workspace (`sw/workspace/`, git-ignored) from an XSA and builds |

@@ -4,6 +4,7 @@
 #include <iostream>
 #include "tpu_tests.h"
 #include "model_tests.h"
+#include "lab7_tests.h"
 
 //how many mobilenet v1 inferences to run: 1 checks one inference; more also prints the average time per
 //inference and per layer (at most MODEL_MAX_RUNS). on the zedboard, run_on_fpga.sh --runs N writes this
@@ -14,8 +15,9 @@ volatile uint32_t model_runs = 1;
 }
 
 //run_on_fpga.sh waits for the RESULT line
+//the lab 7 cnn runs its 3 images, or runs inferences through them when runs is larger
 int run_tests(uint32_t runs){
-	const int failures = tpu_tests() + model_tests(runs);
+	const int failures = tpu_tests() + model_tests(runs) + lab7_tests(runs);
 	if (failures == 0) {
 		std::cout << "\nRESULT: PASS" << std::endl;
 	} else {
