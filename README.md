@@ -68,7 +68,8 @@ If Vitis 2020.1 is installed somewhere else, point the script at it:
 | a layer shows `FAIL` | the line names the first wrong pixel and channel; `sw/workspace/last_run.log` has the whole run |
 
 The lines `flatpak: ... libxml2.so.2: no version information available` that the lab machines
-print are harmless; the script hides them.
+print are harmless; the script hides them (run with `SHOW_ALL=1 ./run_on_fpga.sh` to see
+everything).
 
 ## What's in the repository
 

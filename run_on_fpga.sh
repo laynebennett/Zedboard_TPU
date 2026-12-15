@@ -49,6 +49,15 @@ done
 step() { printf '\n==> %s\n' "$*"; }
 die() { printf '\nERROR: %s\n' "$*" >&2; exit 1; }
 
+# the lab machines' tools print harmless "flatpak: ... libxml2.so.2: no version information available"
+# warnings; drop them from everything this script prints (set SHOW_ALL=1 to keep them)
+noise='libxml2\.so\.2: no version information available'
+if [[ "${SHOW_ALL:-0}" != 1 ]]; then
+    exec > >(sed -u "/$noise/d") 2>&1
+    filter_pid=$!
+    trap 'exec >&- 2>&-; wait "$filter_pid" 2>/dev/null' EXIT
+fi
+
 if [[ $pc -eq 1 ]]; then
     step "PC build and run (software model of the TPU, no board)"
     make -C "$repo/sw" run
@@ -99,7 +108,7 @@ log="$workspace/last_run.log"
 : > "$log"
 "$xsct" "$repo/sw/vitis/program_board.tcl" "${args[@]}" > "$log" 2>&1 &
 xsct_pid=$!
-tail -n +1 -f --pid="$xsct_pid" "$log" | sed -u -e 's/xsdb% *//g' -e '/libxml2.so.2: no version information/d' &
+tail -n +1 -f --pid="$xsct_pid" "$log" | sed -u -e 's/xsdb% *//g' -e "/$noise/d" &
 printer_pid=$!
 
 stop() {
