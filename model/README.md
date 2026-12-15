@@ -5,7 +5,7 @@
 | `mobilenet_v1/tf2_mobilenet_v1_1.0_224_ptq.tflite` | Coral's INT8 MobileNet V1 (ImageNet, 224×224), the model the TPU runs. `_edgetpu.tflite` is the Coral-compiled version, kept for the comparison; `imagenet_labels.txt` maps class numbers to names |
 | `mobilenet_v1/weights/` | the int8 weights, int32 biases and per-channel requant parameters, exported from the `.tflite` |
 | `mobilenet_v1/golden/` | TFLite's output of every layer for three inputs (`grace_hopper` and two random images): what the board's output is compared with |
-| `mobilenet_v1/hw/` | **the TPU plan** the board runs: TPU blob, layer/job/step tables (`mobilenet_v1_hw.h`) and the JTAG download script (`mobilenet_v1_hw_load.tcl`) |
+| `mobilenet_v1/hw/` | **the TPU plan** the board runs: TPU blob, layer/job/step tables (`mobilenet_v1_hw.h`) and the board data image (`mobilenet_v1_hw_data.bin`) built into the board program |
 | `test_images/grace_hopper.bmp` | the test image (from google-coral/test_data); expected top-1 is 653, "military uniform" |
 | `scripts/export_tflite.py` | exports `weights/` and `golden/` from the `.tflite`, checked bit-exact against TFLite; `--hw` also runs `export_hw.py` |
 | `scripts/export_hw.py` | turns the weights and golden data into the TPU plan in `hw/`, checked bit-exact in NumPy |
@@ -65,6 +65,9 @@ It writes `hw/`:
   `mobilenet_v1_hw_steps` (289 steps: CDMA copies, job runs, and 3 CPU steps: input quantize,
   layer 1 im2col, mean). The board walks the steps in order.
 - `mobilenet_v1_hw.json`: the same, for Python tools.
+- `mobilenet_v1_hw_data.bin`: about 10 MB, the blob, the Grace Hopper input and its golden outputs
+  in one image, at the offsets in `mobilenet_v1_hw.h`. The board program embeds it
+  (`sw/app/model_data.cpp`) and the PC build reads it.
 
 All activations use row-aligned PB8 (`[H][ceil(W/8)][C][8]`, docs/architecture/tpu_architecture.md
 §13.4), so one layer's output is the next layer's input with no repacking. Depthwise layers run in

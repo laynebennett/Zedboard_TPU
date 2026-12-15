@@ -470,12 +470,10 @@ static const tpu_plan_step mobilenet_v1_hw_steps[MOBILENET_V1_HW_NUM_STEPS] = {
     {STEP_COPY, SPACE_ACT, SPACE_OBUF, 29, 5980928u, 0u, 8064u},
 };
 
-//board data: export_hw.py also writes <name>_hw_load.tcl, which downloads these files into ddr
-//at DATA_BASE over jtag (run_on_fpga.sh); offsets are from DATA_BASE
+//board data: export_hw.py also writes <name>_hw_data.bin, one image of the blob, the input and the
+//golden outputs at these offsets. the zedboard program embeds it (sw/app/model_data.cpp), the pc
+//build reads DATA_FILE
 //golden sample: grace_hopper
-#ifndef MOBILENET_V1_HW_DATA_BASE
-#define MOBILENET_V1_HW_DATA_BASE 0x10000000u
-#endif
 #define MOBILENET_V1_HW_DATA_BYTES 10117120u
 #define MOBILENET_V1_HW_BLOB_OFF 0u
 #define MOBILENET_V1_HW_BLOB_SUM 562144101u//sum of the bytes, mod 2^32
@@ -488,45 +486,43 @@ static const tpu_plan_step mobilenet_v1_hw_steps[MOBILENET_V1_HW_NUM_STEPS] = {
 #define TPU_PLAN_GOLDEN_TYPE
 typedef struct {
     int32_t layer;
-    uint32_t off;//ddr offset from DATA_BASE
+    uint32_t off;//offset in the board data
     uint32_t bytes;//out_h*out_w*out_c, int8 nhwc as tflite writes it
-    const char* file;//the same data, relative to the repo root
 } tpu_plan_golden;
 #endif
 
 static const tpu_plan_golden mobilenet_v1_hw_golden[MOBILENET_V1_HW_NUM_GOLDEN] = {
-    {0, 4874240u, 150528u, "model/mobilenet_v1/golden/grace_hopper/00_quantize.bin"},
-    {1, 5025792u, 401408u, "model/mobilenet_v1/golden/grace_hopper/01_conv_2d.bin"},
-    {2, 5427200u, 401408u, "model/mobilenet_v1/golden/grace_hopper/02_depthwise_conv_2d.bin"},
-    {3, 5828608u, 802816u, "model/mobilenet_v1/golden/grace_hopper/03_conv_2d.bin"},
-    {4, 6631424u, 200704u, "model/mobilenet_v1/golden/grace_hopper/04_depthwise_conv_2d.bin"},
-    {5, 6832128u, 401408u, "model/mobilenet_v1/golden/grace_hopper/05_conv_2d.bin"},
-    {6, 7233536u, 401408u, "model/mobilenet_v1/golden/grace_hopper/06_depthwise_conv_2d.bin"},
-    {7, 7634944u, 401408u, "model/mobilenet_v1/golden/grace_hopper/07_conv_2d.bin"},
-    {8, 8036352u, 100352u, "model/mobilenet_v1/golden/grace_hopper/08_depthwise_conv_2d.bin"},
-    {9, 8138752u, 200704u, "model/mobilenet_v1/golden/grace_hopper/09_conv_2d.bin"},
-    {10, 8339456u, 200704u, "model/mobilenet_v1/golden/grace_hopper/10_depthwise_conv_2d.bin"},
-    {11, 8540160u, 200704u, "model/mobilenet_v1/golden/grace_hopper/11_conv_2d.bin"},
-    {12, 8740864u, 50176u, "model/mobilenet_v1/golden/grace_hopper/12_depthwise_conv_2d.bin"},
-    {13, 8794112u, 100352u, "model/mobilenet_v1/golden/grace_hopper/13_conv_2d.bin"},
-    {14, 8896512u, 100352u, "model/mobilenet_v1/golden/grace_hopper/14_depthwise_conv_2d.bin"},
-    {15, 8998912u, 100352u, "model/mobilenet_v1/golden/grace_hopper/15_conv_2d.bin"},
-    {16, 9101312u, 100352u, "model/mobilenet_v1/golden/grace_hopper/16_depthwise_conv_2d.bin"},
-    {17, 9203712u, 100352u, "model/mobilenet_v1/golden/grace_hopper/17_conv_2d.bin"},
-    {18, 9306112u, 100352u, "model/mobilenet_v1/golden/grace_hopper/18_depthwise_conv_2d.bin"},
-    {19, 9408512u, 100352u, "model/mobilenet_v1/golden/grace_hopper/19_conv_2d.bin"},
-    {20, 9510912u, 100352u, "model/mobilenet_v1/golden/grace_hopper/20_depthwise_conv_2d.bin"},
-    {21, 9613312u, 100352u, "model/mobilenet_v1/golden/grace_hopper/21_conv_2d.bin"},
-    {22, 9715712u, 100352u, "model/mobilenet_v1/golden/grace_hopper/22_depthwise_conv_2d.bin"},
-    {23, 9818112u, 100352u, "model/mobilenet_v1/golden/grace_hopper/23_conv_2d.bin"},
-    {24, 9920512u, 25088u, "model/mobilenet_v1/golden/grace_hopper/24_depthwise_conv_2d.bin"},
-    {25, 9949184u, 50176u, "model/mobilenet_v1/golden/grace_hopper/25_conv_2d.bin"},
-    {26, 10002432u, 50176u, "model/mobilenet_v1/golden/grace_hopper/26_depthwise_conv_2d.bin"},
-    {27, 10055680u, 50176u, "model/mobilenet_v1/golden/grace_hopper/27_conv_2d.bin"},
-    {28, 10108928u, 1024u, "model/mobilenet_v1/golden/grace_hopper/28_mean.bin"},
-    {29, 10113024u, 1001u, "model/mobilenet_v1/golden/grace_hopper/29_conv_2d.bin"},
+    {0, 4874240u, 150528u},
+    {1, 5025792u, 401408u},
+    {2, 5427200u, 401408u},
+    {3, 5828608u, 802816u},
+    {4, 6631424u, 200704u},
+    {5, 6832128u, 401408u},
+    {6, 7233536u, 401408u},
+    {7, 7634944u, 401408u},
+    {8, 8036352u, 100352u},
+    {9, 8138752u, 200704u},
+    {10, 8339456u, 200704u},
+    {11, 8540160u, 200704u},
+    {12, 8740864u, 50176u},
+    {13, 8794112u, 100352u},
+    {14, 8896512u, 100352u},
+    {15, 8998912u, 100352u},
+    {16, 9101312u, 100352u},
+    {17, 9203712u, 100352u},
+    {18, 9306112u, 100352u},
+    {19, 9408512u, 100352u},
+    {20, 9510912u, 100352u},
+    {21, 9613312u, 100352u},
+    {22, 9715712u, 100352u},
+    {23, 9818112u, 100352u},
+    {24, 9920512u, 25088u},
+    {25, 9949184u, 50176u},
+    {26, 10002432u, 50176u},
+    {27, 10055680u, 50176u},
+    {28, 10108928u, 1024u},
+    {29, 10113024u, 1001u},
 };
-#define MOBILENET_V1_HW_BLOB_FILE "model/mobilenet_v1/hw/mobilenet_v1_hw.bin"
-#define MOBILENET_V1_HW_INPUT_FILE "model/mobilenet_v1/golden/grace_hopper/input.bin"
+#define MOBILENET_V1_HW_DATA_FILE "model/mobilenet_v1/hw/mobilenet_v1_hw_data.bin"//from the repo root
 
 #endif

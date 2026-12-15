@@ -28,9 +28,9 @@ cd <repository folder>
 That one script:
 1. creates a Vitis workspace from `tpu_accelerator.xsa` (a few minutes, first run only)
 2. builds the program in `sw/app/`
-3. programs the FPGA and downloads the MobileNet V1 weights, test image and expected outputs into
-   the board's DDR over JTAG (about 10 MB, a minute or so)
-4. runs the program and prints its output until it reports a result
+3. programs the FPGA and downloads the program over JTAG. The program has the MobileNet V1 weights,
+   test image and expected outputs built in (about 10 MB), so this takes a minute or so
+4. runs it and prints its output until it reports a result
 
 **3. Read the result.** The output has two parts:
 - **TPU tests:** 13 test jobs (1×1 and depthwise convolutions) run on the TPU, every output byte
@@ -46,12 +46,21 @@ passed. The full output is saved in `sw/workspace/last_run.log`.
 ### Options
 | command | does |
 |---|---|
-| `./run_on_fpga.sh --no-model` | TPU tests only: no 10 MB download, much faster |
 | `./run_on_fpga.sh --fresh` | delete and recreate the Vitis workspace (after a Vitis error, or to start clean) |
 | `./run_on_fpga.sh --xsa other.xsa` | use different hardware (the workspace is recreated automatically when the XSA changes) |
 | `./run_on_fpga.sh --build-only` | create and build only, no board needed |
 | `./run_on_fpga.sh --pc` | build and run the same tests on the PC with a software model of the TPU (no board, no Vitis) |
 | `./run_on_fpga.sh --help` | all options |
+
+### Using the Vitis GUI instead
+After the script has created the workspace once (`./run_on_fpga.sh --build-only` is enough):
+1. Open it in Vitis: `/remote/Xilinx/2020.1/Vitis/2020.1/bin/vitis -workspace sw/workspace`, and
+   close the Welcome tab.
+2. Right-click `tpu_app` → **Run As → Launch on Hardware (Single Application Debug)**. Vitis
+   builds it, programs the board and runs it; the output appears in the Console tab.
+
+The program is the same one the script runs, model data included, so nothing else is needed. Close
+Vitis before using `./run_on_fpga.sh` again: only one of them can use the workspace at a time.
 
 If Vitis 2020.1 is installed somewhere else, point the script at it:
 `XILINX_VITIS=/path/to/Vitis/2020.1 ./run_on_fpga.sh`.
@@ -63,7 +72,7 @@ If Vitis 2020.1 is installed somewhere else, point the script at it:
 | `No ZedBoard found over JTAG` / `no targets found` | power, the PROG cable (J17, not J14), or try another cable/USB port. Close Vivado's Hardware Manager and the Vitis GUI if either is connected to the board |
 | program starts, but no output | boot jumpers not all on GND |
 | errors while creating the workspace | `./run_on_fpga.sh --fresh` |
-| `model data is not in ddr` | the download step was skipped or failed; run again without `--no-model` |
+| `model data does not match mobilenet_v1_hw.h` | the model files changed after the last build: `./run_on_fpga.sh --fresh` |
 | `no RESULT line after 600 s` | the board hung; power-cycle it and run again |
 | a layer shows `FAIL` | the line names the first wrong pixel and channel; `sw/workspace/last_run.log` has the whole run |
 

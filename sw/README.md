@@ -8,8 +8,9 @@
 | `app/model_tests.cpp` | MobileNet V1: walks the plan in `model/mobilenet_v1/hw/mobilenet_v1_hw.h` and checks every layer against TFLite |
 | `app/tpu_ref.cpp` | bit-exact software model of a TPU job (used on the PC, and as the ARM timing baseline) |
 | `app/tpu_driver.cpp` | compiles `driver/tpu.c` into the board build (empty on the PC) |
+| `app/model_data.cpp` | embeds `model/mobilenet_v1/hw/mobilenet_v1_hw_data.bin` in the board build (empty on the PC) |
 | `vitis/create_workspace.tcl` | creates the Vitis workspace (`sw/workspace/`, git-ignored) from an XSA and builds |
-| `vitis/program_board.tcl` | programs the FPGA, optionally downloads data into DDR, runs the program and prints its output |
+| `vitis/program_board.tcl` | programs the FPGA, downloads and runs the program and prints its output |
 | `vitis/args.tcl` | the options both scripts share, with defaults inside this repository |
 | `Makefile` | PC build (no board) |
 
@@ -34,10 +35,14 @@ and is compared with TFLite's golden output for the Grace Hopper image. It print
 (jobs, TPU clocks, time, result), then the top-5 classes (653 = military uniform) and the total
 time.
 
-The model data (TPU blob, input image, golden outputs, about 10 MB) reaches DDR at `0x10000000`
-over JTAG: `run_on_fpga.sh` passes `model/mobilenet_v1/hw/mobilenet_v1_hw_load.tcl` to
-`program_board.tcl`. The program checks checksums first and skips the model test if the data is
-missing. If you rerun `export_hw.py`, the next run rebuilds the program with the new checksums.
+The model data (TPU blob, input image, golden outputs: `model/mobilenet_v1/hw/mobilenet_v1_hw_data.bin`,
+about 10 MB) is built into the board program: `model_data.cpp` embeds the file with the assembler's
+`.incbin`, and `create_workspace.tcl` puts its folder on the assembler's search path. So it reaches
+DDR with the program, whether `run_on_fpga.sh` or the Vitis GUI runs it. The program checks the
+data's checksums against `mobilenet_v1_hw.h` before using it.
+
+The build doesn't notice when that file changes. After rerunning `export_hw.py`, `run_on_fpga.sh`
+rebuilds `model_data.cpp` by itself; in the Vitis GUI, use Project → Clean first.
 
 ## PC build (no board)
 ```sh
@@ -45,14 +50,17 @@ cd sw
 make run
 ```
 The same tests, with memcpy in place of the CDMA and the software model in place of the TPU. The
-model data is read from `model/`. It needs only g++ and make, and is a quick check of the job data,
+model data is read from `model/mobilenet_v1/hw/mobilenet_v1_hw_data.bin`. It needs only g++ and make, and is a quick check of the job data,
 the plan and the CPU steps. `./run_on_fpga.sh --pc` does the same.
 
 ## Using the Vitis GUI
-`./run_on_fpga.sh --build-only` creates the workspace; then open `sw/workspace` in Vitis 2020.1
-(`/remote/Xilinx/2020.1/Vitis/2020.1/bin/vitis`) and close the welcome tab to see the `tpu_app`
-project. Its `src/app` folder is a link to `sw/app`, so edits go straight to the repository. Don't
-run the scripts while the GUI has the workspace open.
+1. `./run_on_fpga.sh --build-only` creates the workspace (once).
+2. `/remote/Xilinx/2020.1/Vitis/2020.1/bin/vitis -workspace sw/workspace`; close the Welcome tab.
+3. Right-click `tpu_app` → **Run As → Launch on Hardware (Single Application Debug)**. The output
+   appears in the Console tab. Debug As works the same way, with breakpoints.
+
+The project's `src/app` folder is a link to `sw/app`, so edits in the GUI go straight to the
+repository. Don't run the scripts while the GUI has the workspace open.
 
 ## If it fails
 - VERSION is not `0x00020000`: wrong bitstream or addresses. Re-export the XSA with the bitstream

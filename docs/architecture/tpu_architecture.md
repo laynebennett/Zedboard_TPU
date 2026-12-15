@@ -368,7 +368,7 @@ Expected accelerator-side latency is about 61–63 ms plus CPU layers, against C
 5. Layer scheduler: **done; MobileNet V1 is bit-exact on the board in 138.1 ms.**
    `sw/app/model_tests.cpp` walks the `--hw` plan (CDMA copies, TPU jobs, CPU
    quantize / im2col / mean; depthwise runs on the TPU, §13) and checks every layer against the
-   golden data, which reaches DDR over JTAG (`run_on_fpga.sh`). Results at the top of
+   golden data, which is built into the board program (`sw/app/model_data.cpp`). Results at the top of
    this document.
 
 ## 13. Depthwise on the TPU (proposed v2, for review)

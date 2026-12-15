@@ -1,6 +1,6 @@
-# Programs the ZedBoard with the bitstream, optionally downloads data into DDR, starts the application
-# and prints its output (JTAG UART) until stopped. Run with xsct, usually through run_on_fpga.sh:
-#   xsct sw/vitis/program_board.tcl [-load_tcl model/mobilenet_v1/hw/mobilenet_v1_hw_load.tcl]
+# Programs the ZedBoard with the bitstream, downloads and starts the application and prints its output
+# (JTAG UART) until stopped. Run with xsct, usually through run_on_fpga.sh:
+#   xsct sw/vitis/program_board.tcl
 # The board needs power, the PROG micro-USB cable (J17) and the boot jumpers set to JTAG.
 
 source [file join [file dirname [file normalize [info script]]] args.tcl]
@@ -36,15 +36,11 @@ source [file join $app_dir _ide psinit ps7_init.tcl]
 ps7_init
 ps7_post_config
 
-if {[string length $params(load_tcl)] != 0} {
-  targets -set -filter {name =~ "*A9*#0"}
-  source [file normalize $params(load_tcl)]
-}
-
 if {[string is true $params(prepare_debug)]} {
   puts "Ready to attach GDB and download the program"
 } else {
   targets -set -filter {name =~ "*A9*#0"}
+  puts "Downloading the program (it includes about 10 MB of model data, so this takes a minute)"
   dow $elf
   configparams force-mem-access 0
   puts "Program downloaded"

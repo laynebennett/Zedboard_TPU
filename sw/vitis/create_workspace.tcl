@@ -33,7 +33,8 @@ app config -name $params(project_name) -add include-path "../src/app"
 app config -name $params(project_name) -add include-path [file join $repo_dir sw driver]
 app config -name $params(project_name) -add include-path [file join $repo_dir model mobilenet_v1 hw]
 
-app config -name $params(project_name) -add compiler-misc "-std=c++17 -O3"
+# model_data.cpp embeds mobilenet_v1_hw_data.bin with .incbin, found through the assembler's search path
+app config -name $params(project_name) -add compiler-misc "-std=c++17 -O3 -Wa,-I[file join $repo_dir model mobilenet_v1 hw]"
 app config -name $params(project_name) -add define-compiler-symbols "ZEDBOARD"
 app config -name $params(project_name) -add linker-misc "-Wl,--defsym=_HEAP_SIZE=0x8000000"
 

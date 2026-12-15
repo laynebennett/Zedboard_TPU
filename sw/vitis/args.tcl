@@ -11,7 +11,6 @@ set option [list \
   [list source_dir.arg    [file join $repo_dir sw app]                        "application sources"] \
   [list project_name.arg  "tpu_app"                                           "application project name"] \
   [list proc_name.arg     "ps7_cortexa9_0"                                    "processor name"] \
-  [list load_tcl.arg      ""                                                  "(program) xsct script that downloads data into ddr before the program"] \
   [list prepare_debug.arg "no"                                                "(program) stop before downloading the program, for gdb"] \
 ]
 

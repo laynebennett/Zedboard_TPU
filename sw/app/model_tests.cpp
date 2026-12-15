@@ -51,10 +51,46 @@ double now_us() {
 }
 #endif
 
-//the model data: blob, input image, golden outputs
+//the model data: one image of the blob, the input image and the golden outputs (offsets in the header)
 #ifdef ZEDBOARD
+extern "C" const uint8_t model_data[];//embedded in the program by model_data.cpp
+
+const int8_t* data_base() {
+    return (const int8_t*)model_data;
+}
+
+bool read_data() {
+    return true;
+}
+#else
+std::vector<int8_t> data_file;
+
+//paths are relative to the repository root; the pc build may run from the root, sw/ or sw/build/
+bool read_data() {
+    const char* const prefixes[] = {"", "../", "../../"};
+    std::ifstream f;
+    for (const char* p : prefixes) {
+        f.open(std::string(p)+MOBILENET_V1_HW_DATA_FILE, std::ios::binary);
+        if (f) {
+            break;
+        }
+        f.clear();
+    }
+    if (!f) {
+        std::printf("  cannot open %s (run from the repository root or sw/)\n", MOBILENET_V1_HW_DATA_FILE);
+        return false;
+    }
+    data_file.assign(std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>());
+    return data_file.size() == MOBILENET_V1_HW_DATA_BYTES;
+}
+
+const int8_t* data_base() {
+    return data_file.data();
+}
+#endif
+
 const int8_t* data_at(uint32_t off) {
-    return (const int8_t*)(uintptr_t)(MOBILENET_V1_HW_DATA_BASE+off);
+    return data_base()+off;
 }
 
 const int8_t* blob_data() {
@@ -78,65 +114,24 @@ uint32_t byte_sum(const void* p, uint32_t n) {
     return s;
 }
 
+//the checksums catch a data file that doesn't match the header (export_hw.py rerun without a rebuild)
 bool load_data() {
+    if (!read_data()) {
+        return false;
+    }
     if (byte_sum(blob_data(), MOBILENET_V1_HW_BLOB_BYTES) != MOBILENET_V1_HW_BLOB_SUM
         || byte_sum(input_data(), MOBILENET_V1_HW_INPUT_BYTES) != MOBILENET_V1_HW_INPUT_SUM) {
-        std::printf("  model data is not in ddr; run\n"
-                    "    ./run_on_fpga.sh (it downloads the data; --no-model skips this test)\n");
+        std::printf("  model data does not match mobilenet_v1_hw.h; rebuild after rerunning export_hw.py\n");
         return false;
     }
     return true;
 }
-#else
-std::vector<int8_t> blob_file, input_file;
-std::vector<std::vector<int8_t>> golden_files;
-
-//paths are relative to the repository root; the pc build may run from the root, sw/ or sw/build/
-bool read_file(const char* rel, std::vector<int8_t>& out) {
-    const char* const prefixes[] = {"", "../", "../../"};
-    std::ifstream f;
-    for (const char* p : prefixes) {
-        f.open(std::string(p)+rel, std::ios::binary);
-        if (f) {
-            break;
-        }
-        f.clear();
-    }
-    if (!f) {
-        std::printf("  cannot open %s (run from the repository root or sw/)\n", rel);
-        return false;
-    }
-    out.assign(std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>());
-    return true;
-}
-
-bool load_data() {
-    if (!read_file(MOBILENET_V1_HW_BLOB_FILE, blob_file) || !read_file(MOBILENET_V1_HW_INPUT_FILE, input_file)) {
-        return false;
-    }
-    golden_files.resize(MOBILENET_V1_HW_NUM_GOLDEN);
-    for (uint32_t n = 0; n < MOBILENET_V1_HW_NUM_GOLDEN; n++) {
-        if (!read_file(mobilenet_v1_hw_golden[n].file, golden_files[n])) {
-            return false;
-        }
-    }
-    return blob_file.size() == MOBILENET_V1_HW_BLOB_BYTES && input_file.size() == MOBILENET_V1_HW_INPUT_BYTES;
-}
-
-const uint8_t* input_data() {
-    return (const uint8_t*)input_file.data();
-}
-
-const int8_t* golden_data(uint32_t n) {
-    return golden_files[n].data();
-}
-#endif
 
 //copy steps and jobs
 #ifdef ZEDBOARD
 uint32_t space_addr(uint32_t space, uint32_t off) {
     switch (space) {
-    case SPACE_BLOB: return MOBILENET_V1_HW_DATA_BASE+MOBILENET_V1_HW_BLOB_OFF+off;
+    case SPACE_BLOB: return (uint32_t)(uintptr_t)blob_data()+off;
     case SPACE_ACT: return (uint32_t)(uintptr_t)arena+off;
     case SPACE_ABUF: return TPU_ABUF_BASE+off;
     case SPACE_WBUF: return TPU_WBUF_BASE+off;
@@ -178,7 +173,7 @@ tpu_param pbuf[TPU_PBUF_ENTRIES];
 
 uint8_t* space_ptr(uint32_t space, uint32_t off) {
     switch (space) {
-    case SPACE_BLOB: return (uint8_t*)blob_file.data()+off;
+    case SPACE_BLOB: return (uint8_t*)blob_data()+off;
     case SPACE_ACT: return (uint8_t*)arena+off;
     case SPACE_ABUF: return (uint8_t*)abuf+off;
     case SPACE_WBUF: return (uint8_t*)wbuf+off;
@@ -294,8 +289,8 @@ int model_tests() {
     std::printf("\nmobilenet v1 on the tpu plan (%lu layers, %lu jobs, %lu steps)\n", (unsigned long)num_layers,
         (unsigned long)MOBILENET_V1_HW_NUM_JOBS, (unsigned long)MOBILENET_V1_HW_NUM_STEPS);
     if (!load_data()) {
-        std::printf("  skipped\n");
-        return 0;
+        std::printf("  FAIL: no usable model data\n");
+        return 1;
     }
     std::memset(stats, 0, sizeof(stats));
     std::memcpy(arena+layers[0].in_off, input_data(), MOBILENET_V1_HW_INPUT_BYTES);

@@ -2,7 +2,7 @@
 # Runs the TPU on a ZedBoard from a fresh clone, on the CprE 487/587 lab machines (Vitis 2020.1):
 #   1. creates the Vitis workspace from hw/vivado/tpu_accelerator.xsa (first run, or when the XSA changes)
 #   2. builds the application (sw/app)
-#   3. programs the FPGA, downloads the MobileNet V1 data into DDR over JTAG and starts the program
+#   3. programs the FPGA and downloads and starts the program (it includes the MobileNet V1 data)
 #   4. prints the board's output until it reports RESULT: PASS or RESULT: FAIL
 # The board needs power, the PROG micro-USB cable (J17) and the boot jumpers set to JTAG.
 # Exit status: 0 when every check passed.
@@ -15,7 +15,6 @@ usage: ./run_on_fpga.sh [options]
 
   --xsa PATH      hardware to use (default: hw/vivado/tpu_accelerator.xsa)
   --fresh         delete and recreate the Vitis workspace first
-  --no-model      skip MobileNet V1 (no 10 MB data download); runs only the TPU tests
   --build-only    create/build the workspace, do not touch the board
   --pc            run the PC (no board) build instead: make -C sw run
   --timeout SEC   give up waiting for the board after SEC seconds (default: 600)
@@ -29,14 +28,12 @@ repo="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 xsa="$repo/hw/vivado/tpu_accelerator.xsa"
 workspace="$repo/sw/workspace"
 project="tpu_app"
-load_tcl="$repo/model/mobilenet_v1/hw/mobilenet_v1_hw_load.tcl"
-fresh=0; no_model=0; build_only=0; pc=0; timeout=600
+fresh=0; build_only=0; pc=0; timeout=600
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --xsa) xsa="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"; shift ;;
         --fresh) fresh=1 ;;
-        --no-model) no_model=1 ;;
         --build-only) build_only=1 ;;
         --pc) pc=1 ;;
         --timeout) timeout="$2"; shift ;;
@@ -85,6 +82,11 @@ if [[ ! -d "$workspace" ]]; then
 fi
 
 # 2. build (incremental; picks up any change in sw/app or sw/driver)
+# the build doesn't see a new model data file, so rebuild model_data.cpp when export_hw.py rewrote it
+obj="$workspace/$project/Debug/src/app/model_data.o"
+if [[ -f "$obj" && "$repo/model/mobilenet_v1/hw/mobilenet_v1_hw_data.bin" -nt "$obj" ]]; then
+    rm -f "$obj"
+fi
 step "Building the application"
 # shellcheck disable=SC1090,SC1091
 source "$vitis/settings64.sh" >/dev/null
@@ -97,12 +99,7 @@ fi
 
 # 3. program the board and start the program; 4. print its output until the RESULT line
 args=(-xsa_path "$xsa" -workspace_dir "$workspace")
-if [[ $no_model -eq 0 ]]; then
-    args+=(-load_tcl "$load_tcl")
-    step "Programming the board, downloading the model data (about 10 MB, takes a minute) and running"
-else
-    step "Programming the board and running the TPU tests"
-fi
+step "Programming the board and running (the program includes about 10 MB of model data; a minute to download)"
 
 log="$workspace/last_run.log"
 : > "$log"
