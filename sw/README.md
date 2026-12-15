@@ -56,8 +56,11 @@ the plan and the CPU steps. `./run_on_fpga.sh --pc` does the same.
 ## Using the Vitis GUI
 1. `./run_on_fpga.sh --build-only` creates the workspace (once).
 2. `/remote/Xilinx/2020.1/Vitis/2020.1/bin/vitis -workspace sw/workspace`; close the Welcome tab.
-3. Right-click `tpu_app` → **Run As → Launch on Hardware (Single Application Debug)**. The output
-   appears in the Console tab. Debug As works the same way, with breakpoints.
+3. Right-click `tpu_app` → **Run As → Launch on Hardware (Single Application Debug)**. Debug As
+   works the same way, with breakpoints.
+4. The output goes to its own console page. In the Console tab, click the arrow next to the
+   monitor icon ("Display Selected Console") and pick **TCF Debug Virtual Terminal - ARM Cortex-A9
+   MPCore #0**. The default page stays empty.
 
 The project's `src/app` folder is a link to `sw/app`, so edits in the GUI go straight to the
 repository. Don't run the scripts while the GUI has the workspace open.

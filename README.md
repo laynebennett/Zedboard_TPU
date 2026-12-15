@@ -57,7 +57,10 @@ After the script has created the workspace once (`./run_on_fpga.sh --build-only`
 1. Open it in Vitis: `/remote/Xilinx/2020.1/Vitis/2020.1/bin/vitis -workspace sw/workspace`, and
    close the Welcome tab.
 2. Right-click `tpu_app` → **Run As → Launch on Hardware (Single Application Debug)**. Vitis
-   builds it, programs the board and runs it; the output appears in the Console tab.
+   builds it, programs the board and runs it.
+3. The output goes to its own console page. In the Console tab, click the arrow next to the
+   monitor icon ("Display Selected Console") and pick **TCF Debug Virtual Terminal - ARM Cortex-A9
+   MPCore #0**. The default page stays empty.
 
 The program is the same one the script runs, model data included, so nothing else is needed. Close
 Vitis before using `./run_on_fpga.sh` again: only one of them can use the workspace at a time.
