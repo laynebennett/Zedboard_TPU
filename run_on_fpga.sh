@@ -15,9 +15,11 @@ usage: ./run_on_fpga.sh [options]
 
   --xsa PATH      hardware to use (default: hw/vivado/tpu_accelerator.xsa)
   --fresh         delete and recreate the Vitis workspace first
+  --runs N        run N MobileNet V1 inferences (1-1000) and print the average time per inference
+                  and per layer (default 1: one checked inference)
   --build-only    create/build the workspace, do not touch the board
   --pc            run the PC (no board) build instead: make -C sw run
-  --timeout SEC   give up waiting for the board after SEC seconds (default: 600)
+  --timeout SEC   give up waiting for the board after SEC seconds (default: 600, plus 1 s per run)
   -h, --help      show this help
 
 Vitis is taken from $XILINX_VITIS if set, else /remote/Xilinx/2020.1/Vitis/2020.1 (the lab install).
@@ -28,7 +30,7 @@ repo="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 xsa="$repo/hw/vivado/tpu_accelerator.xsa"
 workspace="$repo/sw/workspace"
 project="tpu_app"
-fresh=0; build_only=0; pc=0; timeout=600
+fresh=0; build_only=0; pc=0; timeout=""; runs=1
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -37,11 +39,15 @@ while [[ $# -gt 0 ]]; do
         --build-only) build_only=1 ;;
         --pc) pc=1 ;;
         --timeout) timeout="$2"; shift ;;
+        --runs) runs="$2"; shift ;;
         -h|--help) usage; exit 0 ;;
         *) echo "unknown option: $1"; usage; exit 2 ;;
     esac
     shift
 done
+
+[[ "$runs" =~ ^[0-9]+$ && $runs -ge 1 && $runs -le 1000 ]] || { echo "--runs must be 1 to 1000"; exit 2; }
+timeout="${timeout:-$((600 + runs))}"
 
 step() { printf '\n==> %s\n' "$*"; }
 die() { printf '\nERROR: %s\n' "$*" >&2; exit 1; }
@@ -57,7 +63,8 @@ fi
 
 if [[ $pc -eq 1 ]]; then
     step "PC build and run (software model of the TPU, no board)"
-    make -C "$repo/sw" run
+    make -C "$repo/sw" build
+    cd "$repo/sw" && ./build/main --runs "$runs"
     exit $?
 fi
 
@@ -99,7 +106,19 @@ fi
 
 # 3. program the board and start the program; 4. print its output until the RESULT line
 args=(-xsa_path "$xsa" -workspace_dir "$workspace")
-step "Programming the board and running (the program includes about 10 MB of model data; a minute to download)"
+if [[ $runs -gt 1 ]]; then
+    elf="$workspace/$project/Debug/$project.elf"
+    nm_tool="$(command -v arm-none-eabi-nm || command -v nm || true)"
+    [[ -n "$nm_tool" ]] || die "--runs needs nm (arm-none-eabi-nm comes with Vitis) to find model_runs in the program"
+    runs_addr="$("$nm_tool" "$elf" | awk '$3 == "model_runs" {print "0x" $1}')"
+    [[ -n "$runs_addr" ]] || die "model_runs not found in $elf"
+    args+=(-runs "$runs" -runs_addr "$runs_addr")
+fi
+if [[ $runs -gt 1 ]]; then
+    step "Programming the board and running $runs inferences (program download about a minute, then about $(( runs * 14 / 100 + 1 )) s)"
+else
+    step "Programming the board and running (the program includes about 10 MB of model data; a minute to download)"
+fi
 
 log="$workspace/last_run.log"
 : > "$log"

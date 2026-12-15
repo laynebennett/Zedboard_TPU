@@ -27,3 +27,6 @@ tools/
 
 # Manim renders (finished videos are copied to animations/videos/)
 animations/media/
+
+# downloaded image sets (model/scripts/make_image_set.py)
+model/datasets/

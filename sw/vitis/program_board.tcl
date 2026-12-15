@@ -42,6 +42,11 @@ if {[string is true $params(prepare_debug)]} {
   targets -set -filter {name =~ "*A9*#0"}
   puts "Downloading the program (it includes about 10 MB of model data, so this takes a minute)"
   dow $elf
+  if {[string length $params(runs)] != 0} {
+    # the program reads its inference count from model_runs (sw/app/main.cpp)
+    mwr $params(runs_addr) $params(runs)
+    puts "Set model_runs = $params(runs)"
+  }
   configparams force-mem-access 0
   puts "Program downloaded"
 

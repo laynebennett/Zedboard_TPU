@@ -45,6 +45,12 @@ puts "Generating the platform"
 platform active $params(platform_name)
 platform generate
 
+# the benchmark reads its image set (TPU_SET.BIN) from the sd card through fatfs
+bsp setlib xilffs
+bsp config enable_exfat true
+bsp config set_fs_rpath 2
+bsp config use_lfn 3
+
 # printf goes to the jtag uart, which program_board.tcl reads
 bsp config stdin ps7_coresight_comp_0
 bsp config stdout ps7_coresight_comp_0

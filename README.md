@@ -46,6 +46,7 @@ passed. The full output is saved in `sw/workspace/last_run.log`.
 ### Options
 | command | does |
 |---|---|
+| `./run_on_fpga.sh --runs 1000` | benchmark on 1 to 1000 different real photos from the SD card (see [Benchmark](#benchmark-on-real-photos)): average time per inference and per layer, bit-exactness on every photo, top-1/top-5 accuracy |
 | `./run_on_fpga.sh --fresh` | delete and recreate the Vitis workspace (after a Vitis error, or to start clean) |
 | `./run_on_fpga.sh --xsa other.xsa` | use different hardware (the workspace is recreated automatically when the XSA changes) |
 | `./run_on_fpga.sh --build-only` | create and build only, no board needed |
@@ -62,11 +63,36 @@ After the script has created the workspace once (`./run_on_fpga.sh --build-only`
    monitor icon ("Display Selected Console") and pick **TCF Debug Virtual Terminal - ARM Cortex-A9
    MPCore #0**. The default page stays empty.
 
-The program is the same one the script runs, model data included, so nothing else is needed. Close
+The program is the same one the script runs, model data included, so nothing else is needed. For the
+benchmark from the GUI, change `model_runs = 1` near the top of `sw/app/main.cpp` to the number of
+photos (up to 1000) and run again. Close
 Vitis before using `./run_on_fpga.sh` again: only one of them can use the workspace at a time.
 
 If Vitis 2020.1 is installed somewhere else, point the script at it:
 `XILINX_VITIS=/path/to/Vitis/2020.1 ./run_on_fpga.sh`.
+
+### Benchmark on real photos
+`--runs N` runs MobileNet V1 on N different photos (up to 1000) read from the ZedBoard's SD card, and
+prints the average, minimum and maximum time per inference, the average time per layer, how many
+photos gave exactly TFLite's output, and top-1/top-5 accuracy against the photos' true classes.
+
+The photos are 1000 ImageNet validation photos of 10 classes from
+[Imagenette](https://github.com/fastai/imagenette) (Apache 2.0), 100 per class, in one 152 MB file,
+`TPU_SET.BIN`, together with TFLite's expected output and the true class of each.
+
+1. **Make `TPU_SET.BIN`** (once, on a machine with the Python environment from
+   [`model/README.md`](model/README.md); TensorFlow computes the expected outputs):
+   ```sh
+   curl -L -o imagenette2-320.tgz https://s3.amazonaws.com/fast-ai-imageclas/imagenette2-320.tgz
+   .venv/bin/python model/scripts/make_image_set.py imagenette2-320.tgz --out model/datasets/imagenette_set --count 1000
+   ```
+2. **Copy it** to the root of a FAT32 SD card (any size; the ZedBoard takes full-size SD cards) with a
+   card reader, and put the card in the ZedBoard's SD slot (J12).
+3. **Run** `./run_on_fpga.sh --runs 1000` (or fewer). Reading a photo from the card and checking its
+   result are not part of the timing.
+
+The PC build (`./run_on_fpga.sh --pc --runs N`) reads `model/datasets/imagenette_set/TPU_SET.BIN`
+instead, slowly.
 
 ### If it doesn't work
 | symptom | fix |
@@ -75,6 +101,7 @@ If Vitis 2020.1 is installed somewhere else, point the script at it:
 | `No ZedBoard found over JTAG` / `no targets found` | power, the PROG cable (J17, not J14), or try another cable/USB port. Close Vivado's Hardware Manager and the Vitis GUI if either is connected to the board |
 | program starts, but no output | boot jumpers not all on GND |
 | errors while creating the workspace | `./run_on_fpga.sh --fresh` |
+| `no sd card` / `TPU_SET.BIN not found on the sd card` (with `--runs`) | the card isn't FAT32, isn't fully inserted, or `TPU_SET.BIN` isn't in its root folder |
 | `model data does not match mobilenet_v1_hw.h` | the model files changed after the last build: `./run_on_fpga.sh --fresh` |
 | `no RESULT line after 600 s` | the board hung; power-cycle it and run again |
 | a layer shows `FAIL` | the line names the first wrong pixel and channel; `sw/workspace/last_run.log` has the whole run |

@@ -5,6 +5,7 @@
 #include <cstring>
 #include <vector>
 
+#include "image_set.h"
 #include "mobilenet_v1_hw.h"
 #include "tpu.h"
 #include "tpu_ref.h"
@@ -283,23 +284,11 @@ uint32_t compare(const tpu_plan_layer& l, const int8_t* gold, uint32_t* first) {
     return bad;
 }
 
-}
-
-int model_tests() {
-    std::printf("\nmobilenet v1 on the tpu plan (%lu layers, %lu jobs, %lu steps)\n", (unsigned long)num_layers,
-        (unsigned long)MOBILENET_V1_HW_NUM_JOBS, (unsigned long)MOBILENET_V1_HW_NUM_STEPS);
-    if (!load_data()) {
-        std::printf("  FAIL: no usable model data\n");
-        return 1;
-    }
+//one inference: the input image into the arena, then every step of the plan; per-layer times and tpu clocks
+//go into stats (cleared first), the whole step walk into *total_us
+bool run_inference(const uint8_t* input, double* total_us) {
     std::memset(stats, 0, sizeof(stats));
-    std::memcpy(arena+layers[0].in_off, input_data(), MOBILENET_V1_HW_INPUT_BYTES);
-#ifdef ZEDBOARD
-    tpu_cdma_reset();
-    tpu_soft_reset();
-#endif
-
-    int errors = 0;
+    std::memcpy(arena+layers[0].in_off, input, MOBILENET_V1_HW_INPUT_BYTES);
     const double t_start = now_us();
     for (uint32_t n = 0; n < MOBILENET_V1_HW_NUM_STEPS; n++) {
         const tpu_plan_step& s = steps[n];
@@ -320,19 +309,30 @@ int model_tests() {
 #ifdef ZEDBOARD
             tpu_soft_reset();
 #endif
-            return 1;
+            return false;
         }
     }
-    const double total_us = now_us()-t_start;
+    *total_us = now_us()-t_start;
+    return true;
+}
 
-    uint64_t total_clocks = 0;
-    std::printf("  layer  kind            jobs  tpu clocks   time (us)  vs golden\n");
+//layers whose output differs from the golden output; with print, one line per layer
+int check_layers(bool print) {
+    int errors = 0;
+    if (print) {
+        std::printf("  layer  kind            jobs  tpu clocks   time (us)  vs golden\n");
+    }
     for (uint32_t g = 0; g < MOBILENET_V1_HW_NUM_GOLDEN; g++) {
         const tpu_plan_layer& l = layers[mobilenet_v1_hw_golden[g].layer];
         const layer_stats& st = stats[l.index];
         uint32_t first = 0;
         uint32_t bad = compare(l, golden_data(g), &first);
-        total_clocks += st.tpu_clocks;
+        if (bad != 0) {
+            errors++;
+        }
+        if (!print && bad == 0) {
+            continue;
+        }
         std::printf("  %5ld  %-14s %5lu %11llu %11.0f  ", (long)l.index, kind_names[l.kind],
             (unsigned long)st.jobs, (unsigned long long)st.tpu_clocks, st.us);
         if (bad == 0) {
@@ -344,17 +344,27 @@ int model_tests() {
                 (int)(l.kind == CPU_QUANTIZE ? arena[l.out_off+first]
                       : pb8_at(l, (int)(first/l.out_c/l.out_w), (int)(first/l.out_c%l.out_w), (int)(first%l.out_c))),
                 (int)golden_data(g)[first]);
-            errors++;
         }
     }
+    return errors;
+}
 
+const tpu_plan_layer* classifier() {
     const tpu_plan_layer* fc = nullptr;
     for (uint32_t n = 0; n < num_layers; n++) {
         if (layers[n].kind == TPU_FC) {
             fc = &layers[n];
         }
     }
-    int top[5] = {-1, -1, -1, -1, -1};
+    return fc;
+}
+
+//the 5 highest logits of the last inference, highest first (ties: lower class first, as numpy's stable sort)
+void top5_of(int top[5]) {
+    const tpu_plan_layer* fc = classifier();
+    for (int r = 0; r < 5; r++) {
+        top[r] = -1;
+    }
     for (int r = 0; r < 5 && fc; r++) {
         for (int c = 0; c < fc->out_c; c++) {
             bool used = false;
@@ -366,15 +376,136 @@ int model_tests() {
             }
         }
     }
+}
+
+void print_top5() {
+    int top[5];
+    top5_of(top);
     std::printf("  top-5 classes from the logits: %d %d %d %d %d (grace hopper: 653 = military uniform)\n",
         top[0], top[1], top[2], top[3], top[4]);
+}
+
+uint64_t total_tpu_clocks() {
+    uint64_t c = 0;
+    for (uint32_t n = 0; n < num_layers; n++) {
+        c += stats[n].tpu_clocks;
+    }
+    return c;
+}
+
+}
+
+int model_tests(uint32_t runs) {
+    std::printf("\nmobilenet v1 on the tpu plan (%lu layers, %lu jobs, %lu steps)\n", (unsigned long)num_layers,
+        (unsigned long)MOBILENET_V1_HW_NUM_JOBS, (unsigned long)MOBILENET_V1_HW_NUM_STEPS);
+    if (!load_data()) {
+        std::printf("  FAIL: no usable model data\n");
+        return 1;
+    }
+#ifdef ZEDBOARD
+    tpu_cdma_reset();
+    tpu_soft_reset();
+#endif
+    runs = runs < 1 ? 1 : runs > MODEL_MAX_RUNS ? MODEL_MAX_RUNS : runs;
+
+    //first inference: every layer checked and printed
+    double first_us = 0;
+    if (!run_inference(input_data(), &first_us)) {
+        return 1;
+    }
+    int errors = check_layers(true);
+    print_top5();
+    const uint64_t clocks = total_tpu_clocks();//the same on every inference
     std::printf("  total: %.0f us for the whole network, %llu tpu clocks (%.0f us of tpu time at 150 MHz)\n",
-        total_us, (unsigned long long)total_clocks, (double)total_clocks/150.0);
+        first_us, (unsigned long long)clocks, (double)clocks/150.0);
 #ifndef ZEDBOARD
     std::printf("  (lab computer: jobs ran on the software model, tpu clocks are beats only)\n");
 #endif
     if (errors == 0) {
         std::printf("  every layer matches tflite\n");
     }
+    if (runs == 1) {
+        return errors;
+    }
+
+    //benchmark: runs different images from the image set (the sd card on the board), one timed inference each;
+    //reading an image and checking its result are not timed
+    const tpu_plan_layer* fc = classifier();
+    const uint32_t have = image_set_open();
+    if (have == 0 || fc == nullptr) {
+        std::printf("  FAIL: no image set for the benchmark\n");
+        return errors+1;
+    }
+    if (runs > have) {
+        std::printf("  the image set has %lu images; running those\n", (unsigned long)have);
+        runs = have;
+    }
+    std::printf("\nbenchmark: %lu different images\n", (unsigned long)runs);
+    layer_stats sum[MOBILENET_V1_HW_NUM_LAYERS];
+    std::memset(sum, 0, sizeof(sum));
+    double sum_us = 0, min_us = 1e30, max_us = 0;
+    uint32_t differ = 0, top1_ok = 0, top5_ok = 0, tflite_top1_ok = 0;
+    for (uint32_t r = 0; r < runs; r++) {
+        image_record rec;
+        if (!image_set_read(r, &rec)) {
+            std::printf("  FAIL: cannot read image %lu of the set\n", (unsigned long)r);
+            return errors+1;
+        }
+        double us = 0;
+        if (!run_inference(rec.input, &us)) {
+            return errors+1;
+        }
+        sum_us += us;
+        min_us = us < min_us ? us : min_us;
+        max_us = us > max_us ? us : max_us;
+        for (uint32_t n = 0; n < num_layers; n++) {
+            sum[n].us += stats[n].us;
+            sum[n].tpu_clocks += stats[n].tpu_clocks;
+        }
+        int wrong = -1;
+        for (int c = 0; c < fc->out_c && wrong < 0; c++) {
+            if (pb8_at(*fc, 0, 0, c) != rec.logits[c]) {
+                wrong = c;
+            }
+        }
+        if (wrong >= 0) {
+            if (differ < 5) {
+                std::printf("  FAIL: image %lu: logit %d is %d, tflite has %d\n", (unsigned long)r, wrong,
+                    (int)pb8_at(*fc, 0, 0, wrong), (int)rec.logits[wrong]);
+            }
+            differ++;
+        }
+        int top[5];
+        top5_of(top);
+        top1_ok += top[0] == rec.label;
+        top5_ok += top[0] == rec.label || top[1] == rec.label || top[2] == rec.label || top[3] == rec.label
+            || top[4] == rec.label;
+        tflite_top1_ok += rec.tflite_top1 == rec.label;
+        if ((r+1)%100 == 0 && r+1 < runs) {
+            std::printf("  %lu done\n", (unsigned long)(r+1));
+        }
+    }
+    errors += differ;
+
+    const double avg_us = sum_us/runs;
+    std::printf("  layer  kind            avg time (us)  share  tpu clocks\n");
+    for (uint32_t n = 0; n < num_layers; n++) {
+        const tpu_plan_layer& l = layers[n];
+        if (l.kind == CPU_NONE || (sum[n].us == 0 && sum[n].tpu_clocks == 0)) {
+            continue;
+        }
+        const double us = sum[n].us/runs;
+        std::printf("  %5ld  %-14s %13.1f %5.1f%% %11llu\n", (long)l.index, kind_names[l.kind], us, 100.0*us/avg_us,
+            (unsigned long long)(sum[n].tpu_clocks/runs));
+    }
+    std::printf("  average per inference: %.0f us (min %.0f, max %.0f), %.2f inferences/s\n", avg_us, min_us,
+        max_us, 1e6/avg_us);
+    std::printf("  tpu busy: %.0f us per inference (%.0f%% of the average, at 150 MHz)\n", (double)clocks/150.0,
+        100.0*(double)clocks/150.0/avg_us);
+    std::printf("  bit-exact: %lu of %lu images give exactly tflite's logits\n", (unsigned long)(runs-differ),
+        (unsigned long)runs);
+    std::printf("  accuracy on these images: top-1 %lu/%lu (%.1f%%), top-5 %lu/%lu (%.1f%%); tflite top-1 %.1f%%\n",
+        (unsigned long)top1_ok, (unsigned long)runs, 100.0*top1_ok/runs, (unsigned long)top5_ok,
+        (unsigned long)runs, 100.0*top5_ok/runs, 100.0*tflite_top1_ok/runs);
     return errors;
 }

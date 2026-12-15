@@ -8,6 +8,7 @@
 | `app/model_tests.cpp` | MobileNet V1: walks the plan in `model/mobilenet_v1/hw/mobilenet_v1_hw.h` and checks every layer against TFLite |
 | `app/tpu_ref.cpp` | bit-exact software model of a TPU job (used on the PC, and as the ARM timing baseline) |
 | `app/tpu_driver.cpp` | compiles `driver/tpu.c` into the board build (empty on the PC) |
+| `app/image_set.cpp` | reads the benchmark's photo set, `TPU_SET.BIN`: from the SD card through FatFs (xilffs) on the board, from a file on the PC |
 | `app/model_data.cpp` | embeds `model/mobilenet_v1/hw/mobilenet_v1_hw_data.bin` in the board build (empty on the PC) |
 | `vitis/create_workspace.tcl` | creates the Vitis workspace (`sw/workspace/`, git-ignored) from an XSA and builds |
 | `vitis/program_board.tcl` | programs the FPGA, downloads and runs the program and prints its output |
@@ -34,6 +35,17 @@ quantize, first-layer im2col, average pool). Every layer's output stays in a 6 M
 and is compared with TFLite's golden output for the Grace Hopper image. It prints a line per layer
 (jobs, TPU clocks, time, result), then the top-5 classes (653 = military uniform) and the total
 time.
+
+**Benchmark:** with a run count above 1, it then runs that many different photos (at most 1000) from
+the image set `TPU_SET.BIN` (`image_set.cpp`; made by `model/scripts/make_image_set.py`, read from the
+SD card on the board and from `model/datasets/imagenette_set/` on the PC). Every photo's classifier
+output must equal TFLite's byte for byte. It prints the average, minimum and maximum time per
+inference, inferences per second, the average time and share of each layer, how much of the average
+the TPU is busy, and top-1/top-5 accuracy against the photos' true classes. The count comes from the
+`model_runs` variable in `main.cpp`: `run_on_fpga.sh --runs N` writes it into the downloaded program
+(through xsct's `mwr`, at the address `nm` finds in the ELF); in the Vitis GUI, edit its initial value
+and rebuild. The PC build takes `./build/main --runs N`. Timing covers the whole step walk (copies,
+TPU jobs, CPU steps), not reading a photo from the card, loading it into the arena, or the checks.
 
 The model data (TPU blob, input image, golden outputs: `model/mobilenet_v1/hw/mobilenet_v1_hw_data.bin`,
 about 10 MB) is built into the board program: `model_data.cpp` embeds the file with the assembler's

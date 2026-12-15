@@ -11,6 +11,8 @@ set option [list \
   [list source_dir.arg    [file join $repo_dir sw app]                        "application sources"] \
   [list project_name.arg  "tpu_app"                                           "application project name"] \
   [list proc_name.arg     "ps7_cortexa9_0"                                    "processor name"] \
+  [list runs.arg          ""                                                  "(program) value for the program's model_runs variable"] \
+  [list runs_addr.arg     ""                                                  "(program) address of model_runs in the elf"] \
   [list prepare_debug.arg "no"                                                "(program) stop before downloading the program, for gdb"] \
 ]
 
