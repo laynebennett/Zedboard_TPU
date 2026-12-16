@@ -20,10 +20,12 @@ ZedBoard. Nothing has to be built in Vivado: the finished hardware is in the rep
 
 **2. Clone and run.**
 ```sh
-git clone <this repository>
-cd <repository folder>
+git clone -b demo https://git.ece.iastate.edu/layneben/cpre487.git
+cd cpre487
 ./run_on_fpga.sh
 ```
+
+`-b demo` gets this branch, the ready-to-run version; `main` has an older layout without `run_on_fpga.sh`.
 
 That one script:
 1. creates a Vitis workspace from `tpu_accelerator.xsa` (a few minutes, first run only)
